@@ -1,6 +1,5 @@
 <div wire:poll.10s class="p-6 lg:p-10 font-sans">
     
-    {{-- HEADER HALAMAN --}}
     <div class="mb-10 flex justify-between items-end">
         <div>
             <h1 class="text-white text-2xl font-black uppercase tracking-tight">Monitor Aktivitas</h1>

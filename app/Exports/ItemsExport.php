@@ -3,41 +3,53 @@
 namespace App\Exports;
 
 use App\Models\Item;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class ItemsExport implements FromCollection, WithHeadings, WithMapping
+class ItemsExport implements FromQuery, WithHeadings, WithMapping
 {
-    /**
-    * @return \Illuminate\Support\Collection
-    */
-    public function collection()
+    protected string $search;
+    protected string $categoryFilter;
+
+    public function __construct(string $search = '', string $categoryFilter = '')
     {
-        // Mengambil semua data barang beserta kategorinya (Eager Loading)
-        return Item::with('category')->get();
+        $this->search = $search;
+        $this->categoryFilter = $categoryFilter;
     }
 
-    // Menentukan Header di Excel
+    public function query()
+    {
+        return Item::query()
+            ->with('category')
+            ->when($this->search !== '', function ($query) {
+                $query->where(function ($q) {
+                    $q->where('name', 'like', '%' . $this->search . '%')
+                      ->orWhereHas('category', function ($catQuery) {
+                          $catQuery->where('name', 'like', '%' . $this->search . '%');
+                      });
+                });
+            })
+            ->when($this->categoryFilter !== '', function ($query) {
+                $query->where('category_id', $this->categoryFilter);
+            })
+            ->orderBy('name', 'asc');
+    }
+
     public function headings(): array
     {
         return [
-            'No',
             'Nama Barang',
             'Kategori',
-            'Stok Saat Ini',
+            'Stok',
             'Satuan',
-            'Minimal Stok',
+            'Min. Stok',
         ];
     }
 
-    private $rowNumber = 0;
-
-    // Menentukan data apa saja yang masuk ke kolom
     public function map($item): array
     {
         return [
-            ++$this->rowNumber,
             $item->name,
             $item->category->name ?? 'Tanpa Kategori',
             $item->stock,

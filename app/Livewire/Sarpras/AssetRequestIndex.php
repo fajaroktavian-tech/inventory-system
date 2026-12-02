@@ -13,24 +13,64 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Image\Image; 
 use Spatie\Image\Enums\Fit;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ProcurementsExport;
+use Illuminate\Database\Eloquent\Builder;
 
 class AssetRequestIndex extends Component
 {
     use WithPagination, WithFileUploads;
-    public $assetSearch = '';
     public $activeTab = 'procurement';
     public $search = '';
     public $filterStatus = '';
-
-    // Properti Form Pengadaan
-    public $procurementId, $type = 'aset', $item_name, $qty = 1, $estimated_price, $reason;
+    public $procurementId, $type = 'aset', $item_name, $qty = 1, $estimated_price, $reason, $status;
     public $photoProcurement;
-    public $photoMaintenance;
-
-    // Properti Form Perbaikan (Maintenance)
-    public $maintenanceId, $maintenance_type = 'asset', $asset_id, $facility_name, $room_id, $damage_description;
     public $isModalOpen = false;
     public $isGuideOpen = false;
+    public $approved_price;
+    public $budget_source;
+    public $admin_note;
+    public $approved_qty;
+    public $isAdmin;
+
+    public function boot()
+    {
+        $user = Auth::user();
+        if ($user) {
+            $this->isAdmin = $user->isAdmin() || $user->isPetugas();
+        } else {
+            $this->isAdmin = false;
+        }
+    }
+
+    protected $rules = [];
+    public function rules()
+    {
+        $user = Auth::user();
+        $isAdmin = $user->isAdmin() || $user->isPetugas();
+
+        $baseRules = [
+            'type' => 'required|in:aset,bhp',
+            'item_name' => 'required|string|max:255',
+            'qty' => 'required|integer|min:1',
+            'estimated_price' => 'nullable|numeric|min:0',
+            'reason' => 'required|string',
+            'photoProcurement' => 'nullable|image|max:2048',
+        ];
+
+        if ($isAdmin) {
+            $adminRules = [
+                'status' => 'required|in:pending,approved,approved_partially,rejected,completed,cancelled',
+                'approved_price' => 'nullable|numeric|min:0',
+                'approved_qty' => 'nullable|integer|min:0',
+                'budget_source' => 'nullable|string|max:255',
+                'admin_note' => 'nullable|string',
+            ];
+            return array_merge($baseRules, $adminRules);
+        }
+
+        return $baseRules;
+    }
     public function updatedSearch()
     {
         $this->resetPage();
@@ -43,264 +83,175 @@ class AssetRequestIndex extends Component
     {
         $user = Auth::user();
 
-        // Query Pengadaan (Aset / BHP)
-        $procurementsQuery = AssetProcurement::with('user')
+        $procurements = AssetProcurement::with('user')
             ->when(!$user->isAdmin() && !$user->isPetugas(), function ($q) use ($user) {
                 $q->where('user_id', $user->id);
             })
             ->where(function ($q) {
                 $q->where('item_name', 'like', '%' . $this->search . '%')
-                    ->orWhere('reason', 'like', '%' . $this->search . '%');
-            })
-            ->when($this->filterStatus, function ($q) {
-                $q->where('status', $this->filterStatus);
-            })
-            ->latest();
-
-        // Query Perbaikan diubah agar bisa mencari berdasarkan facility_name atau room
-        $maintenancesQuery = AssetMaintenance::with(['user', 'asset.itemInfo', 'asset.room', 'room'])
-            ->when(!$user->isAdmin() && !$user->isPetugas(), function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })
-            ->where(function ($q) {
-                $q->where('damage_description', 'like', '%' . $this->search . '%')
-                    ->orWhere('facility_name', 'like', '%' . $this->search . '%')
-                    ->orWhereHas('asset.itemInfo', function ($sub) {
-                        $sub->where('name', 'like', '%' . $this->search . '%');
+                    ->orWhere('reason', 'like', '%' . $this->search . '%')
+                    ->orWhereHas('user', function (Builder $query) {
+                        $query->where('name', 'like', '%' . $this->search . '%');
                     });
             })
             ->when($this->filterStatus, function ($q) {
                 $q->where('status', $this->filterStatus);
             })
-            ->latest();
-
-        // Query untuk pencarian aset di modal perbaikan (Dibatasi untuk Guru/Staff)
-        $assetsQuery = Asset::with('itemInfo', 'room')
-            ->when(!$user->isAdmin() && !$user->isPetugas(), function ($q) use ($user) {
-                // Guru/Staff hanya bisa memilih aset yang PIC-nya adalah diri mereka sendiri
-                $q->where('pic_id', $user->id);
-            })
-            ->when($this->assetSearch, function ($q) {
-                $q->where(function ($sub) {
-                    $sub->where('serial_number', 'like', '%' . $this->assetSearch . '%')
-                        ->orWhereHas('itemInfo', function ($itemSub) {
-                            $itemSub->where('name', 'like', '%' . $this->assetSearch . '%');
-                        })
-                        ->orWhereHas('room', function ($roomSub) {
-                            $roomSub->where('name', 'like', '%' . $this->assetSearch . '%');
-                        });
-                });
-            });
+            ->latest()
+            ->paginate(10);
 
         return view('livewire.sarpras.asset-request-index', [
-            'procurements' => $this->activeTab === 'procurement' ? $procurementsQuery->paginate(10) : [],
-            'maintenances' => $this->activeTab === 'maintenance' ? $maintenancesQuery->paginate(10) : [],
-            'assetsList' => $assetsQuery->limit(20)->get(),
-            'roomsList' => Room::all(),
+            'procurements' => $procurements,
         ])->layout('layouts.app');
     }
-    public function openModal($tab = null)
+    public function openModal($id = null)
     {
-        $allowedProcurementRoles = ['admin', 'petugas', 'kesiswaan', 'hubin','kurikulum', 'koordinator_guru', 'petugas_perpus', 'kaprog'];
-        $canProcure = in_array(Auth::user()->role, $allowedProcurementRoles);
-        $this->reset([
-            'procurementId','maintenanceId','item_name','qty','estimated_price','reason',
-            'asset_id','damage_description','assetSearch','photoProcurement','photoMaintenance'
-        ]);
+        $this->resetErrorBag();
 
-        $this->qty = 1;
-        $this->type = 'aset';
-        $this->maintenance_type = 'asset';
+        if ($id) {
+            $procurement = AssetProcurement::findOrFail($id);
+            if ($procurement->user_id !== Auth::id() && !Auth::user()->isAdmin() && !Auth::user()->isPetugas()) {
+                session()->flash('message', 'Akses ditolak.');
+                return;
+            }
 
-        if ($tab) {
-            $this->activeTab = $tab;
+            $this->procurementId = $procurement->id;
+            $this->type = $procurement->type;
+            $this->item_name = $procurement->item_name;
+            $this->qty = $procurement->qty;
+            $this->estimated_price = $procurement->estimated_price;
+            $this->approved_price = $procurement->approved_price; 
+            $this->budget_source = $procurement->budget_source;   
+            $this->approved_qty = $procurement->approved_qty;
+            $this->reason = $procurement->reason;
+            $this->admin_note = $procurement->admin_note;
+            $this->status = $procurement->status;
         } else {
-            // Jika user biasa membuka modal, paksa tab langsung ke maintenance
-            $this->activeTab = $canProcure ? 'procurement' : 'maintenance';
+            $this->resetForm();
         }
+
+        $this->activeTab = 'procurement';
         $this->isModalOpen = true;
     }
 
     public function saveProcurement()
     {
-        $allowedProcurementRoles = ['admin', 'petugas', 'kesiswaan', 'hubin', 'koordinator_guru', 'petugas_perpus', 'kaprog'];
+        $this->validate();
 
-        // Proteksi keamanan backend
-        if (!in_array(Auth::user()->role, $allowedProcurementRoles)) {
-            session()->flash('message', 'Akses ditolak. Anda tidak memiliki wewenang melakukan pengadaan.');
-            $this->isModalOpen = false;
-            return;
-        }
-        $this->validate([
-            'type' => 'required|in:aset,bhp',
-            'item_name' => 'required|string|max:255',
-            'qty' => 'required|integer|min:1',
-            'estimated_price' => 'nullable|numeric',
-            'reason' => 'required|string',
-            'photoProcurement' => 'nullable|image|max:5120',
-        ]);
-
-        $photoPath = null;
-        if ($this->photoProcurement) {
-            $filename = time() . '_' . $this->photoProcurement->getClientOriginalName();
-            $folder = 'procurements';
-            
-            // 2. Tentukan path lengkap penyimpanan (di dalam Named Volume container)
-            $targetPath = storage_path('app/public/' . $folder . '/' . $filename);
-
-            // 3. Pastikan direktori tujuan ada, jika tidak, buat
-            if (!file_exists(storage_path('app/public/' . $folder))) {
-                mkdir(storage_path('app/public/' . $folder), 0777, true);
-            }
-
-            // 4. Lakukan Kompresi & Resize dengan Spatie Image
-            // Ini akan mengambil file sementara, resize maks HD, set kualitas 70%
-            Image::load($this->photoProcurement->getRealPath())
-                ->fit(Fit::Max, 1920, 1080) // Maksimal resolusi HD, pertahankan aspect ratio
-                ->quality(70) // Set kualitas kompresi ke 70% (keseimbangan ukuran & kejelasan)
-                ->save($targetPath); // Simpan hasil kompresi ke Drive D
-
-            // 5. Set path relatif untuk disimpan di Database
-            $photoPath = $folder . '/' . $filename;
-        }
-
-        AssetProcurement::create([
-            'user_id' => Auth::id(),
+        $data = [
             'type' => $this->type,
             'item_name' => $this->item_name,
             'qty' => $this->qty,
-            'estimated_price' => $this->estimated_price ?? 0,
+            'estimated_price' => $this->estimated_price,
             'reason' => $this->reason,
-            'status' => 'pending',
-            'photo' => $photoPath,
-        ]);
+            'admin_note' => $this->admin_note,
+            'status' => $this->status,
+        ];
 
-        $this->isModalOpen = false;
-        session()->flash('message', 'Pengajuan pengadaan berhasil dikirim.');
-    }
+        if (Auth::user()->isAdmin() || Auth::user()->isPetugas()) {
+            $data['approved_price'] = $this->approved_price;
+            $data['approved_qty'] = $this->approved_qty;
+            $data['budget_source'] = $this->budget_source;
+        }
 
-    public function saveMaintenance()
-    {
-        $this->validate([
-            'maintenance_type' => 'required|in:asset,facility',
-            'asset_id' => 'required_if:maintenance_type,asset|nullable|exists:assets,id',
-            'facility_name' => 'required_if:maintenance_type,facility|nullable|string|max:255',
-            'room_id' => 'required_if:maintenance_type,facility|nullable|exists:rooms,id',
-            'damage_description' => 'required|string',
-            'photoMaintenance' => 'nullable|image|max:5120',
-        ]);
-
-        $photoPath = null;
-        if ($this->photoMaintenance) {
-            // 1. Buat nama file unik
-            $filename = time() . '_' . $this->photoMaintenance->getClientOriginalName();
-            $folder = 'maintenances';
-            
-            // 2. Tentukan path lengkap
-            $targetPath = storage_path('app/public/' . $folder . '/' . $filename);
-
-            // 3. Pastikan direktori ada
-            if (!file_exists(storage_path('app/public/' . $folder))) {
-                mkdir(storage_path('app/public/' . $folder), 0777, true);
+        if ($this->photoProcurement) {
+            if ($this->procurementId) {
+                $old = AssetProcurement::find($this->procurementId);
+                if ($old && $old->photo) Storage::disk('public')->delete($old->photo);
             }
-
-            // 4. Lakukan Kompresi & Resize
-            Image::load($this->photoMaintenance->getRealPath())
-                ->fit(Fit::Max, 1920, 1080)
-                ->quality(70)
-                ->save($targetPath);
-
-            // 5. Set path untuk DB
-            $photoPath = $folder . '/' . $filename;
+            $data['photo'] = $this->photoProcurement->store('procurements', 'public');
         }
 
-        AssetMaintenance::create([
-            'user_id' => Auth::id(),
-            'asset_id' => $this->maintenance_type === 'asset' ? $this->asset_id : null,
-            'facility_name' => $this->maintenance_type === 'facility' ? $this->facility_name : null,
-            'room_id' => $this->maintenance_type === 'facility' ? $this->room_id : null,
-            'damage_description' => $this->damage_description,
-            'photo' => $photoPath,
-            'status' => 'pending',
-        ]);
+        if ($this->procurementId) {
+            $proc = AssetProcurement::findOrFail($this->procurementId);
+            $proc->update($data);
+            session()->flash('message', 'Pengajuan berhasil diperbarui.');
+        } else {
+            $data['user_id'] = Auth::id();
+            $data['status'] = 'pending';
+            AssetProcurement::create($data);
+            session()->flash('message', 'Pengajuan berhasil dibuat.');
+        }
 
         $this->isModalOpen = false;
-        session()->flash('message', 'Laporan perbaikan/pemeliharaan berhasil dikirim.');
+        $this->resetForm();
     }
-    // Aksi untuk Admin / Petugas mengubah status
-    public function updateStatus($id, $status, $type = 'procurement')
+    public function updateStatus($id, $status)
     {
         if (!Auth::user()->isAdmin() && !Auth::user()->isPetugas()) {
             return;
         }
 
-        if ($type === 'procurement') {
-            $item = AssetProcurement::findOrFail($id);
-            $item->update(['status' => $status]);
-        } else {
-            $item = AssetMaintenance::findOrFail($id);
-            $item->update(['status' => $status]);
+        $item = AssetProcurement::findOrFail($id);
+        $dataToUpdate = ['status' => $status];
+
+        if ($status === 'approved') {
+            if (empty($item->estimated_price) || $item->estimated_price == 0) {
+                session()->flash('message', 'Harga Estimasi kosong. Harap klik tombol "Edit" untuk mengisi Nominal Disetujui secara manual.');
+                return;
+           }
+           $dataToUpdate['approved_price'] = $item->estimated_price;
+             if (empty($item->approved_qty)) {
+                $dataToUpdate['approved_qty'] = $item->qty;
+             }
+        } 
+        elseif ($status === 'approved_partially') {
+            if (empty($item->approved_price)) {
+                 $dataToUpdate['approved_price'] = $item->estimated_price ?? 0;
+            }
+            if (empty($item->approved_qty)) {
+                $dataToUpdate['approved_qty'] = $item->qty;
+            }  
+            if (empty($item->admin_note)) {
+                session()->flash('message', 'Status diubah ke Parsial. Harap edit untuk menyesuaikan Qty Disetujui dan menambahkan catatan.');
+            }
         }
 
-        session()->flash('message', 'Status pengajuan berhasil diperbarui.');
+        $item->update($dataToUpdate);
+
+        session()->flash('message', 'Status berhasil diperbarui.');
     }
 
-    public function deleteRequest($id, $type = 'procurement')
+    public function deleteRequest($id)
     {
-        // 1. Proteksi Keamanan: Hanya Admin/Petugas yang bisa hapus
         if (!Auth::user()->isAdmin() && !Auth::user()->isPetugas()) {
-            session()->flash('message', 'Akses ditolak. Anda tidak wewenang menghapus data.');
+            session()->flash('message', 'Akses ditolak.');
             return;
         }
 
-        if ($type === 'procurement') {
-            $item = AssetProcurement::findOrFail($id);
-        } else {
-            $item = AssetMaintenance::findOrFail($id);
-        }
+        $item = AssetProcurement::findOrFail($id);
 
-        // 2. Proteksi Logika: Hanya data 'pending' yang boleh dihapus permanen
         if ($item->status !== 'pending') {
             session()->flash('message', 'Hanya data berstatus Pending yang dapat dihapus permanen.');
             return;
         }
 
-        // 3. Hapus foto jika ada di Drive D
         if ($item->photo) {
             Storage::disk('public')->delete($item->photo);
         }
 
-        // 4. Hapus data permanen dari Database
         $item->delete();
 
-        session()->flash('message', 'Pengajuan/Laporan yang salah berhasil dihapus permanen.');
+        session()->flash('message', 'Pengajuan berhasil dihapus permanen.');
     }
 
-    // --- FITUR BARU: BATALKAN UNTUK USER (HANYA PENDING) ---
-    public function cancelRequest($id, $type = 'procurement')
+    public function cancelRequest($id)
     {
-        if ($type === 'procurement') {
-            $item = AssetProcurement::findOrFail($id);
-        } else {
-            $item = AssetMaintenance::findOrFail($id);
-        }
+        $item = AssetProcurement::findOrFail($id);
 
-        // 1. Proteksi Keamanan: Hanya pemohon asli yang bisa batalkan
         if ($item->user_id !== Auth::id()) {
-            session()->flash('message', 'Akses ditolak. Anda hanya dapat membatalkan pengajuan Anda sendiri.');
+            session()->flash('message', 'Akses ditolak.');
             return;
         }
 
-        // 2. Proteksi Logika: Hanya data 'pending' yang boleh dibatalkan
         if ($item->status !== 'pending') {
             session()->flash('message', 'Pengajuan sudah diproses, tidak dapat dibatalkan.');
             return;
         }
 
-        // 3. Ubah status menjadi 'cancelled', JANGAN HAPUS data
         $item->update(['status' => 'cancelled']);
 
-        session()->flash('message', 'Pengajuan/Laporan Anda berhasil dibatalkan.');
+        session()->flash('message', 'Pengajuan berhasil dibatalkan.');
     }
     public function mount()
     {
@@ -310,5 +261,35 @@ class AssetRequestIndex extends Component
         if (!in_array($user->role, $allowedProcurementRoles)) {
             $this->activeTab = 'maintenance';
         }
+    }
+    private function resetForm()
+    {
+        $this->reset([
+            'procurementId',
+            'type',
+            'item_name',
+            'qty',
+            'estimated_price',
+            'reason',
+            'photoProcurement'
+        ]);
+        $this->qty = 1;
+        $this->type = 'aset';
+    }
+    public function exportExcel()
+    {
+        $user = Auth::user();
+
+        // Proteksi keamanan tambahan, hanya boleh diakses admin/petugas
+        if (!$user->isAdmin() && !$user->isPetugas()) {
+            session()->flash('message', 'Akses ditolak.');
+            return;
+        }
+
+        $tanggal = now()->format('Y-m-d_His');
+        $namaFile = "Laporan_Pengadaan_{$tanggal}.xlsx";
+
+        // Panggil class Export dan download file nya
+        return Excel::download(new ProcurementsExport($this->filterStatus), $namaFile);
     }
 }

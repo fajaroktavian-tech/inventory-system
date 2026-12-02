@@ -13,6 +13,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Image\Image; 
 use Spatie\Image\Enums\Fit;
+use Illuminate\Support\Str;
 
 
 
@@ -22,10 +23,34 @@ class ItemManagement extends Component
     public $isItemsGuideOpen = false;
 
     public $search = '';
+    public $categoryFilter = '';
     public $photo, $new_photo;
     public $itemId, $name, $category_id, $unit, $stock, $min_stock;
     public $isModalOpen = false;
 
+    protected function getFilteredQuery()
+    {
+        return Item::with('category')
+            ->when($this->search !== '', function ($query) {
+                $query->where(function ($q) {
+                    $q->where('name', 'like', '%' . $this->search . '%')
+                      ->orWhereHas('category', function ($catQuery) {
+                          $catQuery->where('name', 'like', '%' . $this->search . '%');
+                      });
+                });
+            })
+            ->when($this->categoryFilter !== '', function ($query) {
+                $query->where('category_id', $this->categoryFilter);
+            });
+    }
+    public function updatingCategoryFilter()
+    {
+        $this->resetPage();
+    }
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
     public function mount()
     {
         // Izinkan Admin dan Petugas
@@ -37,13 +62,10 @@ class ItemManagement extends Component
     public function render()
     {
         return view('livewire.item-management', [
-            // Eager loading kategori agar tidak lambat (N+1 query)
-            'items' => Item::with('category')
-                ->where('name', 'like', '%' . $this->search . '%')
+            'items' => $this->getFilteredQuery()
                 ->latest()
                 ->paginate(10),
-            // Kirim daftar kategori untuk dropdown
-            'categories' => Category::orderBy('name', 'asc')->get()
+            'categories' => Category::orderBy('name', 'asc')->get(),
         ])->layout('layouts.app');
     }
 
@@ -132,23 +154,47 @@ class ItemManagement extends Component
         session()->flash('message', 'Barang Berhasil Dihapus.');
     }
 
+    protected function getSelectedCategoryLabel(): string
+    {
+        if ($this->categoryFilter === '') {
+            return 'Semua-Kategori';
+        }
+
+        $category = Category::find($this->categoryFilter);
+        return $category ? Str::slug($category->name) : 'Kategori-' . $this->categoryFilter;
+    }
     public function exportExcel()
     {
-        return Excel::download(new ItemsExport, 'Data-Barang-' . now()->format('Ymd') . '.xlsx');
+        $categorySlug = $this->getSelectedCategoryLabel();
+        $filename = 'Data-Barang-' . $categorySlug . '-' . now()->format('Ymd') . '.xlsx';
+
+        return Excel::download(
+            new ItemsExport($this->search, $this->categoryFilter),
+            $filename
+        );
     }
 
     public function exportPDF()
     {
-        // Ambil data untuk PDF
-        $items = Item::with('category')->orderBy('name', 'asc')->get();
+        $items = $this->getFilteredQuery()
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $selectedCategory = $this->categoryFilter !== ''
+            ? Category::find($this->categoryFilter)
+            : null;
+
+        $categorySlug = $this->getSelectedCategoryLabel();
 
         $pdf = Pdf::loadView('pdf.items-report', [
             'items' => $items,
-            'date' => now()->format('d/m/Y')
+            'date' => now()->format('d/m/Y'),
+            'selectedCategory' => $selectedCategory,
+            'search' => $this->search,
         ])->setPaper('a4', 'portrait');
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        }, 'Data-Barang-' . now()->format('Ymd') . '.pdf');
+        }, 'Data-Barang-' . $categorySlug . '-' . now()->format('Ymd') . '.pdf');
     }
 }

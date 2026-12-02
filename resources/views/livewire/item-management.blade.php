@@ -6,6 +6,13 @@
         <flux:input wire:model.live="search" icon="magnifying-glass" placeholder="Cari barang atau kategori..."
             class="max-w-xs" />
 
+            <flux:select wire:model.live="categoryFilter" class="w-full sm:w-52">
+                <option value="">Semua Kategori</option>
+                @foreach($categories as $cat)
+                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                @endforeach
+            </flux:select>
+
         <div class="flex gap-2">
             {{-- Dropdown Export --}}
             <flux:button icon="question-mark-circle" wire:click="$set('isItemsGuideOpen', true)" variant="ghost">

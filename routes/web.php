@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Absensi\ClassAttendance;
+use App\Http\Controllers\Sarpras\MaintenanceReportController;
 use App\Livewire\Sarpras\AssetTimelineIndex;
 use App\Livewire\Sarpras\AssetTimelineShow;
 use App\Livewire\Sarpras\AssetReportIndex;
@@ -50,6 +51,9 @@ use App\Livewire\Perpustakaan\BukuTamuScanner;
 use App\Livewire\Perpustakaan\LibraryReportIndex;
 use App\Livewire\Perpustakaan\LibraryDashboardIndex;
 use App\Livewire\Absensi\AttendanceDetailByClass;
+use App\Livewire\Sarpras\Maintenance\Portal;
+use App\Livewire\Sarpras\Maintenance\History;
+use App\Livewire\Sarpras\Maintenance\Index;
 
 Route::get('/', function () {
     return view('welcome');
@@ -117,16 +121,34 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:admin,petugas,owner'])->group(function () {
         Route::get('/sarpras/reports', AssetReportIndex::class)->name('sarpras.reports');
     });
+    Route::prefix('sarpras')->name('maintenance.')->group(function () {
+        Route::middleware(['auth'])->group(function () {
+            Route::get('/lapor-kerusakan', Portal::class)->name('create');
+            Route::get('/riwayat-laporan', History::class)->name('history');
+        });
+
+        Route::middleware(['role:admin,petugas_sarpras'])->group(function () {
+            Route::get('/tiket-perbaikan', Index::class)->name('index');
+        });
+    });
+
+    Route::get('/sarpras/tiket-perbaikan/{id}/cetak-pdf', [MaintenanceReportController::class, 'generate'])
+        ->name('maintenance.print-pdf')
+        ->middleware('role:admin,petugas_sarpras');
+
+    Route::get('/sarpras/maintenance/export/excel', [MaintenanceReportController::class, 'exportExcel'])
+        ->name('maintenance.export-excel');
+
+    Route::get('/sarpras/maintenance/export/pdf-rekap', [MaintenanceReportController::class, 'exportPdfRekap'])
+        ->name('maintenance.export-pdf-rekap');
 
     //Admin dan Kesiswaan
     Route::middleware(['auth', 'role:admin,kesiswaan,guru'])->name('attendance.')->group(function () {
         Route::get('/absensi/rekap', AttendanceReport::class)->name('report');
         Route::get('/attendance/recap-class', AttendanceRecapByClass::class)->name('recapby.class');
         Route::get('/absensi/rekap/kelas/{classId}/tanggal/{date}', AttendanceDetailByClass::class)
-             ->name('attendance.detail.class');
+            ->name('attendance.detail.class');
     });
-
-    
 
     // 2. Akses Wali Kelas (Hanya untuk kelasnya sendiri)
     Route::middleware(['auth', 'role:walikelas,admin'])->name('attendance.')->group(function () {
@@ -162,7 +184,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             $loans = AssetLoan::with(['asset.itemInfo', 'user'])->latest()->get();
             return view('pdf.asset-loans-pdf', compact('loans'));
         })->name('asset-loans.export.pdf');
-
 
         // Grup Manajemen Data Master (Admin Saja)
         Route::prefix('admin')->group(function () {

@@ -16,9 +16,8 @@
         </flux:sidebar.header>
 
         <flux:sidebar.nav>
-            {{-- PLATFORM GROUP --}}
             <flux:sidebar.group :heading="__('Platform')" class="grid">
-            @php
+                @php
                     // Default tujuan adalah dashboard utama (Sarpras/BHP)
                     $dashboardRoute = 'dashboard';
 
@@ -28,9 +27,8 @@
                     }
                 @endphp
 
-                <flux:sidebar.item icon="home" :href="route($dashboardRoute)" 
-                    :current="request()->routeIs(['dashboard', 'library.dashboard'])"
-                    wire:navigate>
+                <flux:sidebar.item icon="home" :href="route($dashboardRoute)"
+                    :current="request()->routeIs(['dashboard', 'library.dashboard'])" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:sidebar.item>
 
@@ -39,23 +37,12 @@
                         :current="request()->routeIs(['request.approval', 'asset-loans.index'])" wire:navigate>
                         Sirkulasi
                     </flux:sidebar.item>
+
                 @endif
 
-                @if(in_array(auth()->user()->role, ['siswa', 'guru', 'staff']))
-                    <flux:sidebar.item icon="plus-circle" :href="route('user.request')"
-                        :current="request()->routeIs('user.request')" wire:navigate>
-                        {{ __('Buat Permintaan') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="clock" :href="route('request.history')"
-                        :current="request()->routeIs('request.history')" wire:navigate>
-                        {{ __('Riwayat Permintaan') }}
-                    </flux:sidebar.item>
-                @endif
-
-                {{-- MENU BARU: PENGAJUAN & PEMELIHARAAN DENGAN BADGE NOTIFIKASI --}}
                 <flux:sidebar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
                     :current="request()->routeIs('sarpras.requests')" wire:navigate>
-                    Pengajuan & Perbaikan
+                    Pengajuan
 
                     @php
                         $pendingProcurements = \App\Models\AssetProcurement::where('status', 'pending')->count();
@@ -68,6 +55,11 @@
                         </flux:badge>
                     @endif
                 </flux:sidebar.item>
+
+                <flux:sidebar.item icon="wrench-screwdriver" :href="route('maintenance.create')" wire:navigate>
+                    {{ __('Laporkan Kerusakan') }}
+                </flux:sidebar.item>
+
             </flux:sidebar.group>
 
             {{-- MANAJEMEN INVENTARIS --}}
@@ -100,7 +92,7 @@
             @endif
 
             {{-- MODUL ABSENSI (Terbuka untuk Admin, Kesiswaan, Walikelas, Piket) --}}
-            @if(in_array(auth()->user()->role, ['admin', 'kesiswaan', 'walikelas', 'piket','guru']))
+            @if(in_array(auth()->user()->role, ['admin', 'kesiswaan', 'walikelas', 'piket', 'guru']))
                 <flux:sidebar.group :heading="__('Absensi')" class="grid mt-4">
 
                     @php
@@ -154,7 +146,7 @@
             </flux:dropdown>
         </flux:navbar>
 
-        @if(request()->routeIs(['dashboard.absen', 'dashboard', 'dashboard-asset','library.dashboard']))
+        @if(request()->routeIs(['dashboard.absen', 'dashboard', 'dashboard-asset', 'library.dashboard']))
             <flux:navbar scrollable class="-mb-px px-4 lg:px-8">
                 @if(in_array(auth()->user()->role, ['admin', 'kesiswaan']))
                     <flux:navbar.item icon="chart-bar" :href="route('dashboard.absen')"
@@ -198,12 +190,34 @@
             </flux:navbar>
         @endif
 
+        @if(request()->routeIs(['maintenance.create', 'maintenance.history', 'maintenance.index']))
+            <flux:navbar scrollable class="-mb-px px-4 lg:px-8">
+                {{-- Tab untuk Warga Sekolah (Create & History) --}}
+                <flux:navbar.item icon="wrench-screwdriver" :href="route('maintenance.create')"
+                    :current="request()->routeIs('maintenance.create')" wire:navigate>
+                    {{ __('Laporkan Kerusakan') }}
+                </flux:navbar.item>
+                <flux:navbar.item icon="clock" :href="route('maintenance.history')"
+                    :current="request()->routeIs('maintenance.history')" wire:navigate>
+                    {{ __('Riwayat Laporan Anda') }}
+                </flux:navbar.item>
+
+                @if(auth()->user()->role === 'admin' || auth()->user()->role === 'petugas_sarpras')
+                    <flux:spacer />
+                    <flux:navbar.item icon="ticket" :href="route('maintenance.index')"
+                        :current="request()->routeIs('maintenance.index')" wire:navigate>
+                        {{ __('Daftar Tiket Masuk (Admin)') }}
+                    </flux:navbar.item>
+                @endif
+            </flux:navbar>
+        @endif
+
         {{-- SUB-NAVBAR: PENGAJUAN & PEMELIHARAAN ASET & LAPORAN --}}
         @if(request()->routeIs(['sarpras.requests', 'sarpras.reports']))
             <flux:navbar scrollable class="-mb-px px-4 lg:px-8">
                 <flux:navbar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
                     :current="request()->routeIs('sarpras.requests')" wire:navigate>
-                    Daftar Pengajuan & Perbaikan
+                    Daftar Pengajuan
                 </flux:navbar.item>
 
                 @if(in_array(auth()->user()->role, ['admin', 'petugas', 'owner']))
@@ -276,7 +290,7 @@
         @if(request()->routeIs(['attendance.*']))
             <flux:navbar scrollable class="-mb-px px-4 lg:px-8">
                 {{-- Akses Kesiswaan & Admin --}}
-                @if(in_array(auth()->user()->role, ['admin', 'kesiswaan','guru']))
+                @if(in_array(auth()->user()->role, ['admin', 'kesiswaan', 'guru']))
 
                     <flux:navbar.item icon="chart-pie" :href="route('attendance.recapby.class')"
                         :current="request()->routeIs('attendance.recapby.class')" wire:navigate>

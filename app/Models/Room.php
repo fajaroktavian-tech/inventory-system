@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Room extends Model
 {
-    // Tambahkan baris ini
     protected $fillable = ['name'];
 
     public function assets(): HasMany

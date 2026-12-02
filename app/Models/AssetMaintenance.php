@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AssetMaintenance extends Model
 {
     protected $guarded = ['id'];
+    protected $casts = [
+        'photos' => 'array',
+        'admin_photos' => 'array',
+        'completion_date' => 'datetime',
+    ];
 
     public function user(): BelongsTo
     {
@@ -22,5 +27,13 @@ class AssetMaintenance extends Model
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function getFirstPhotoUrlAttribute()
+    {
+        if ($this->photos && !empty($this->photos[0])) {
+            return \Illuminate\Support\Facades\Storage::url($this->photos[0]);
+        }
+        return null;
     }
 }

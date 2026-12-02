@@ -243,11 +243,6 @@
     </div>
 </div>
 
-
-{{-- ============================================= --}}
-{{-- --- SCRIPTS: INIALISASI APEXCHARTS --- --}}
-{{-- ============================================= --}}
-{{-- --- KITA MENYESUAIKAN TOOLTIP AGAR PAS DENGAN DATA BULANAN --- --}}
 <script>
     document.addEventListener('livewire:initialized', () => {
         // Ambil data JSON dari properti Livewire
