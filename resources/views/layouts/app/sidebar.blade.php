@@ -40,6 +40,7 @@
 
                 @endif
 
+                @if(in_array(auth()->user()->role, ['admin', 'petugas','owner', 'petugas','koordinator_guru','petugas_perpus','hubin','kaprog']))
                 <flux:sidebar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
                     :current="request()->routeIs('sarpras.requests')" wire:navigate>
                     Pengajuan
@@ -55,6 +56,7 @@
                         </flux:badge>
                     @endif
                 </flux:sidebar.item>
+                @endif
 
                 <flux:sidebar.item icon="wrench-screwdriver" :href="route('maintenance.create')" wire:navigate>
                     {{ __('Laporkan Kerusakan') }}

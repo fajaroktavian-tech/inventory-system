@@ -50,9 +50,8 @@ class UserManagement extends Component
 
     public function create()
     {
-        // Reset termasuk variabel avatar
         $this->reset(['name', 'username', 'email', 'role', 'password', 'userId', 'rfid_uid', 'class_id', 'avatar', 'new_avatar']);
-        $this->role = 'guru'; // Set default role
+        $this->role = 'guru';
         $this->isModalOpen = true;
     }
 
@@ -66,7 +65,7 @@ class UserManagement extends Component
         $this->role = $user->role;
         $this->rfid_uid = $user->rfid_uid;
         $this->class_id = $user->class_id;
-        $this->avatar = $user->avatar; // Simpan path avatar lama
+        $this->avatar = $user->avatar;
         $this->new_avatar = null;
         $this->isModalOpen = true;
     }
@@ -80,7 +79,7 @@ class UserManagement extends Component
             'role' => 'required|in:admin,petugas,owner,guru,staff,siswa,kesiswaan,kurikulum,walikelas,piket,kaprog,koordinator_guru,petugas_perpus,hubin',
             'password' => $this->userId ? 'nullable|min:6' : 'required|min:6',
             'class_id' => 'nullable|exists:class_models,id',
-            'new_avatar' => 'nullable|image|max:1024', // Validasi file gambar maks 0,5MB
+            'new_avatar' => 'nullable|image|max:1024', 
         ]);
 
         $data = [
@@ -93,10 +92,9 @@ class UserManagement extends Component
             'class_id' => in_array($this->role, ['walikelas', 'siswa']) ? $this->class_id : null,
         ];
 
-        // Handle upload avatar baru
         if ($this->new_avatar) {
             if ($this->avatar) {
-                Storage::disk('public')->delete($this->avatar); // Hapus foto lama jika ada
+                Storage::disk('public')->delete($this->avatar);
             }
             $data['avatar'] = $this->new_avatar->store('avatars', 'public');
         }
