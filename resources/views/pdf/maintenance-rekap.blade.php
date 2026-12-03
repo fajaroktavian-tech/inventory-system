@@ -287,7 +287,7 @@
                 <td></td>
             </tr>
             <tr>
-                <td>Kepala Urusan Sarana Prasarana</td>
+                <td>Wakasek Sarana Prasarana</td>
                 <td>Disusun oleh,</td>
             </tr>
             <tr>
@@ -295,7 +295,7 @@
             </tr>
             <tr>
                 <td><strong>(_________________________)</strong></td>
-                <td><strong>( {{ Auth::user()->name ?? 'Petugas Sarpras' }} )</strong></td>
+                <td><strong>(_________________________)</strong></td>
             </tr>
             <tr>
                 <td>NIP. ...................................</td>

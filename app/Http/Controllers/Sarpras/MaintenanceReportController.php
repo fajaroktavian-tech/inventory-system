@@ -94,7 +94,7 @@ class MaintenanceReportController extends Controller
             'maintenances' => $maintenances,
             'title' => 'Laporan Rekapitulasi Kerusakan Aset',
             'schoolName' => 'SMKN 7 Baleendah', 
-            'schoolAddress' => 'Jl. Adipati Kertamanah No.2', 
+            'schoolAddress' => 'l. Siliwangi No.Km.15, Manggahang, Kec. Baleendah, Kabupaten Bandung, Jawa Barat 40375', 
             'generatedAt' => Carbon::now()->translatedFormat('d F Y'),
             'filterText' => $this->getFilterDescription($dateStart, $dateEnd, $statusFilter),
         ];
