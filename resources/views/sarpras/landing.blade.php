@@ -85,7 +85,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('sarpras.requests') }}"
+                            <a href="{{ route('maintenance.create') }}"
                                 class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors group/item">
                                 <div class="p-2 bg-gray-50 rounded-lg group-hover/item:bg-white transition-colors">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -123,16 +123,6 @@
     <main class="max-w-7xl mx-auto px-6 lg:px-8 py-12 lg:py-20">
         <div class="grid lg:grid-cols-2 gap-12 items-center">
             <div class="order-2 lg:order-1 text-center lg:text-left">
-                <!-- <div
-                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 border border-red-100 text-green-600 text-xs font-bold uppercase tracking-wider mb-6">
-                    <span class="relative flex h-2 w-2">
-                        <span
-                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-600"></span>
-                    </span>
-                    Sistem Monitoring Real-time
-                </div> -->
-
                 <h1 class="text-4xl lg:text-6xl font-black text-zinc-900 leading-[1.1] tracking-tight">
                     Kelola Sarana Prasarana <br>
                     <span class="text-red-600">Lebih Terintegrasi.</span>
@@ -280,7 +270,7 @@
                         Temukan fasilitas yang rusak? Ambil foto dan lapor di sini agar tim sarpras bisa segera
                         melakukan perbaikan.
                     </p>
-                    <a href="#"
+                    <a href="{{ route('maintenance.create') }}"
                         class="text-amber-600 font-bold text-sm inline-flex items-center gap-2 hover:gap-3 transition-all">
                         Buat Laporan
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
@@ -557,7 +547,7 @@
                         <li><a href="{{ route('user.request') }}"
                                 class="hover:text-red-600 transition-colors">Permintaan Barang</a></li>
                         <li><a href="#" class="hover:text-red-600 transition-colors">Peminjaman Ruang</a></li>
-                        <li><a href="{{ route('sarpras.requests') }}" class="hover:text-red-600 transition-colors">Pelaporan Kerusakan</a></li>
+                        <li><a href="{{ route('maintenance.create') }}" class="hover:text-red-600 transition-colors">Pelaporan Kerusakan</a></li>
                         <li><a href="#" class="hover:text-red-600 transition-colors">Status Inventaris</a></li>
                     </ul>
                 </div>
