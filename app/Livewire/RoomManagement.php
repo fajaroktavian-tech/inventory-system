@@ -88,4 +88,9 @@ class RoomManagement extends Component
             'assets' => $this->assetsData
         ]);
     }
+    public function showQr($roomId)
+    {
+        $this->selectedRoom = Room::withCount('assets')->findOrFail($roomId);
+        $this->js("\$flux.modal('room-qr-modal').show()");
+    }
 }

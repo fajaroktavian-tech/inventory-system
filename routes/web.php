@@ -54,6 +54,9 @@ use App\Livewire\Absensi\AttendanceDetailByClass;
 use App\Livewire\Sarpras\Maintenance\Portal;
 use App\Livewire\Sarpras\Maintenance\History;
 use App\Livewire\Sarpras\Maintenance\Index;
+use App\Http\Controllers\Sarpras\PublicRoomController;
+
+Route::get('/ruangan/{room}', [PublicRoomController::class, 'show'])->name('rooms.public');
 
 Route::get('/', function () {
     return view('welcome');
