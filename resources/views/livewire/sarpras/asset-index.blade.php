@@ -68,7 +68,6 @@
             </div>
         </div>
 
-        {{-- TABEL DATA ASET --}}
         <flux:table>
             <flux:table.columns>
                 <flux:table.column>Nama Aset / SN</flux:table.column>
@@ -77,7 +76,6 @@
                 <flux:table.column>Peminjam / Pemegang</flux:table.column>
                 <flux:table.column>Kondisi</flux:table.column>
                 <flux:table.column>Status</flux:table.column>
-                <!-- <flux:table.column>Aksi</flux:table.column> -->
             </flux:table.columns>
 
             <flux:table.rows>
@@ -125,10 +123,6 @@
                             <flux:badge :color="$statusColor" size="sm" inset="right">{{ strtoupper($asset->status) }}
                             </flux:badge>
                         </flux:table.cell>
-
-                        <!-- <flux:table.cell>
-                                <flux:button variant="ghost" size="sm" icon="pencil-square" wire:click="openEditModal({{ $asset->id }})" />
-                            </flux:table.cell> -->
                     </flux:table.row>
                 @empty
                     <flux:table.row>
@@ -179,35 +173,6 @@
                 <flux:button wire:click="$set('isEditModalOpen', false)" variant="ghost">Batal</flux:button>
                 <flux:button type="submit" variant="primary">Simpan Perubahan</flux:button>
             </div>
-            <div class="space-y-4 border-t border-zinc-100 dark:border-zinc-700 pt-6">
-                <flux:heading level="4">{{ __('Catatan & Bukti Penyelesaian Petugas') }}</flux:heading>
-
-                <flux:textarea wire:model="repairNote" label="{{ __('Catatan Perbaikan') }}"
-                    placeholder="{{ __('Tuliskan tindakan perbaikan, penggantian komponen, atau keterangan penyelesaian...') }}"
-                    rows="3" />
-
-                <flux:input type="file" wire:model="adminPhotos"
-                    label="{{ __('Upload Foto Bukti Perbaikan (Bisa lebih dari 1)') }}" multiple accept="image/*" />
-
-                @if ($selectedTicket->admin_photos && count($selectedTicket->admin_photos) > 0)
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                        @foreach ($selectedTicket->admin_photos as $adminPhoto)
-                            <div class="relative aspect-square rounded-lg overflow-hidden border border-emerald-200 dark:border-emerald-800 cursor-zoom-in"
-                                wire:click="openPhotoPreview('{{ $adminPhoto }}')">
-                                <img src="{{ asset('storage/' . $adminPhoto) }}" alt="Bukti Perbaikan"
-                                    class="w-full h-full object-cover">
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-
-                <div class="flex justify-end">
-                    <flux:button wire:click="saveCompletion" variant="primary" icon="check">
-                        {{ __('Simpan & Tandai Selesai') }}
-                    </flux:button>
-                </div>
-            </div>
         </form>
-
     </flux:modal>
 </div>

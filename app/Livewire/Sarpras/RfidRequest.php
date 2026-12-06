@@ -21,8 +21,6 @@ class RfidRequest extends Component
     public $search_item = '';
     public $notes = '';
     public $selectedItems = [];
-
-    // Menggunakan Attribute Computed untuk efisiensi di Livewire 3
     #[Computed]
     public function userData()
     {
@@ -39,18 +37,15 @@ class RfidRequest extends Component
 
         if ($user) {
             $this->userId = $user->id;
-            // Reset rfid_uid agar input box kosong dan siap untuk scan berikutnya
             $this->rfid_uid = ''; 
 
             if ($user->role === 'siswa') {
                 $this->type = 'class';
                 $this->class_id = $user->class_id;
             } else {
-                $this->type = 'room'; // atau sesuaikan jika tipe untuk guru berbeda di database Anda
+                $this->type = 'room'; 
                 $this->class_id = null;
             }
-            
-            // Guru maupun Siswa langsung ke step 3 (Pilih Barang) karena tidak pakai pilih ruangan
             $this->step = 3;
 
         } else {

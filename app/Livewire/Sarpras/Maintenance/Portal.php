@@ -15,9 +15,7 @@ class Portal extends Component
     public $facility_name;
     public $room_id;
     public $damage_description;
-    public $photos = [];// Array untuk menampung temporary upload files
-
-    // Validasi Rules
+    public $photos = [];
     protected $rules = [
         'facility_name' => 'required|string|max:255',
         'room_id' => 'required|exists:rooms,id', 
@@ -51,7 +49,6 @@ class Portal extends Component
 
         if ($this->photos) {
             foreach ($this->photos as $photo) {
-                // Simpan ke disk 'public', folder 'maintenances'
                 $path = $photo->store('maintenances', 'public');
                 $photoPaths[] = $path;
             }
@@ -73,12 +70,17 @@ class Portal extends Component
     }
     public function removePhoto($index)
     {
-        // Hapus file dari array temporary berdasarkan index
         if (isset($this->photos[$index])) {
-            // Livewire secara otomatis akan membersihkan file temp di storage
             unset($this->photos[$index]);
-            // Reindex array agar tidak ada 'bolong' key
             $this->photos = array_values($this->photos);
         }
     }
+    public function mount()
+{
+    $roomId = request()->query('room_id');
+
+    if ($roomId && Room::whereKey($roomId)->exists()) {
+        $this->room_id = $roomId;
+    }
+}
 }

@@ -5,6 +5,11 @@
             <flux:subheading>Kelola permintaan barang masuk dari siswa dan pantau riwayat keputusannya.
             </flux:subheading>
         </div>
+        @if(in_array(auth()->user()->role, ['admin', 'petugas']))
+            <flux:button variant="primary" icon="plus" wire:click="openCreateModal">
+                Tambah Permintaan
+            </flux:button>
+        @endif
     </div>
 
     <!-- FILTER & PENCARIAN -->
@@ -149,4 +154,155 @@
     <div class="mt-4">
         {{ $requests->links() }}
     </div>
+   {{-- MODAL TAMBAH PERMINTAAN MANUAL (ADMIN & PETUGAS) --}}
+   @if(in_array(auth()->user()->role, ['admin', 'petugas']))
+        <flux:modal wire:model="isCreateModalOpen" class="md:w-[620px]">
+            <form wire:submit="storeManualRequest" class="space-y-5">
+                <div>
+                    <flux:heading size="lg">Tambah Permintaan Barang Manual</flux:heading>
+                    <flux:subheading>Permintaan akan langsung berstatus <strong>Disetujui (Approved)</strong> dan stok otomatis berkurang.</flux:subheading>
+                </div>
+
+                {{-- PENCARIAN NAMA PEMINTA --}}
+                <div class="space-y-2">
+                    @if($selectedManualUser)
+                        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Peminta Terpilih</p>
+                                <p class="font-bold text-sm text-zinc-900">
+                                    {{ $selectedManualUser->name }}
+                                    <span class="text-xs font-normal text-zinc-500">
+                                        ({{ strtoupper($selectedManualUser->role) }}{{ $selectedManualUser->class ? ' • ' . $selectedManualUser->class->name : '' }})
+                                    </span>
+                                </p>
+                            </div>
+                            <flux:button type="button" size="xs" variant="ghost" wire:click="clearManualUser">
+                                Ganti
+                            </flux:button>
+                        </div>
+                    @else
+                        <div class="relative">
+                            <flux:input wire:model.live.debounce.300ms="manual_search_user" icon="magnifying-glass"
+                                label="Cari Nama Peminta (Siswa / Guru / Staff)"
+                                placeholder="Ketik minimal 2 huruf nama, kelas, atau role..." />
+
+                            @if(count($manualUserResults) > 0)
+                                <div class="absolute z-50 w-full bg-white border border-zinc-200 rounded-xl shadow-lg mt-1 max-h-60 overflow-y-auto">
+                                    @foreach($manualUserResults as $u)
+                                        <button type="button" wire:click="selectManualUser({{ $u->id }})"
+                                            class="w-full text-left px-4 py-2.5 hover:bg-zinc-50 flex items-center justify-between border-b last:border-0 text-sm">
+                                            <div>
+                                                <p class="font-semibold text-zinc-900">{{ $u->name }}</p>
+                                                <p class="text-xs text-zinc-500">
+                                                    {{ strtoupper($u->role) }}
+                                                    @if($u->class)
+                                                        • Kelas {{ $u->class->name }}
+                                                    @endif
+                                                </p>
+                                            </div>
+                                            <span class="text-xs font-bold text-blue-600">Pilih</span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @elseif(mb_strlen(trim($manual_search_user)) >= 2)
+                                <div class="mt-1 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-500">
+                                    Tidak ditemukan pengguna aktif dengan kata kunci "{{ $manual_search_user }}".
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
+                    @error('manual_user_id') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- TUJUAN KELAS (OTOMATIS UNTUK SISWA) ATAU RUANGAN (UNTUK GURU/STAFF) --}}
+                @if($selectedManualUser)
+                    @if($selectedManualUser->role === 'siswa')
+                        <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                            Peminta adalah <strong>Siswa</strong> — otomatis dialokasikan ke kelas:
+                            <strong>{{ $selectedManualUser->class->name ?? 'Kelas belum diatur' }}</strong>.
+                        </div>
+                    @else
+                        <flux:select wire:model="manual_room_id" label="Ruangan Tujuan (Untuk Guru / Staff)" required>
+                            <option value="">-- Pilih Ruangan --</option>
+                            @foreach($rooms as $r)
+                                <option value="{{ $r->id }}">{{ $r->name }}</option>
+                            @endforeach
+                        </flux:select>
+                    @endif
+                @endif
+
+                {{-- PENCARIAN & TAMBAH MULTIPLE JENIS BARANG --}}
+                <div class="relative">
+                    <flux:input wire:model.live.debounce.300ms="manual_search_item" icon="magnifying-glass"
+                        label="Cari & Tambah Barang BHP (Bisa Lebih dari 1 Jenis)"
+                        placeholder="Ketik minimal 2 huruf nama barang..." />
+
+                    @if(count($manualAvailableItems) > 0)
+                        <div class="absolute z-50 w-full bg-white border border-zinc-200 rounded-xl shadow-lg mt-1 max-h-60 overflow-y-auto">
+                            @foreach($manualAvailableItems as $item)
+                                @php $alreadyAdded = collect($manualItems)->contains('id', $item->id); @endphp
+                                <button type="button" wire:click="addManualItem({{ $item->id }})"
+                                    class="w-full text-left px-4 py-2.5 hover:bg-zinc-50 flex items-center justify-between border-b last:border-0 text-sm">
+                                    <div>
+                                        <p class="font-semibold text-zinc-900">{{ $item->name }}</p>
+                                        <p class="text-xs text-zinc-500">Stok tersedia: {{ $item->stock }} {{ $item->unit }}</p>
+                                    </div>
+                                    <span class="text-xs font-bold {{ $alreadyAdded ? 'text-emerald-600' : 'text-blue-600' }}">
+                                        {{ $alreadyAdded ? '+ Tambah Qty' : '+ Pilih' }}
+                                    </span>
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                @error('manualItems') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+
+                {{-- DAFTAR BARANG TERPILIH --}}
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs text-zinc-500">
+                        <span class="font-semibold">Daftar Barang Diminta ({{ count($manualItems) }} jenis)</span>
+                        @if(count($manualItems) > 0)
+                            <span>Atur jumlah per barang</span>
+                        @endif
+                    </div>
+
+                    <div class="space-y-2 max-h-56 overflow-y-auto">
+                        @forelse($manualItems as $index => $item)
+                            <div class="p-3 bg-zinc-50 rounded-lg border flex items-center justify-between gap-3">
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-semibold text-sm text-zinc-900 truncate">{{ $item['name'] }}</p>
+                                    <p class="text-xs text-zinc-500">Stok tersedia: {{ $item['stock'] }} {{ $item['unit'] }}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <flux:input type="number" min="1" max="{{ $item['stock'] }}"
+                                        wire:model.live="manualItems.{{ $index }}.qty" size="sm" class="w-24" />
+                                    <span class="text-xs text-zinc-500">{{ $item['unit'] }}</span>
+                                </div>
+                                <button type="button" wire:click="removeManualItem({{ $index }})"
+                                    class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus barang">
+                                    <flux:icon name="trash" size="sm" />
+                                </button>
+                            </div>
+                        @empty
+                            <div class="p-4 text-center border border-dashed rounded-lg text-xs text-zinc-400 italic">
+                                Belum ada barang dipilih. Cari barang di atas untuk menambahkan satu atau lebih jenis barang.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <flux:textarea wire:model="manual_notes" label="Catatan (Opsional)" rows="2"
+                    placeholder="Contoh: Keperluan Rapat Guru / Praktik..." />
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <flux:button type="button" variant="ghost" wire:click="$set('isCreateModalOpen', false)">Batal</flux:button>
+                    <flux:button type="submit" variant="primary" wire:loading.attr="disabled">
+                        Simpan & Setujui
+                    </flux:button>
+                </div>
+            </form>
+        </flux:modal>
+    @endif
 </div>

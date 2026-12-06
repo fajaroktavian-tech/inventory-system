@@ -18,11 +18,24 @@ class RoomManagement extends Component
     public $assetsData = [];
     public $isRoomGuideOpen = false;
 
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
+        $rooms = Room::withCount([
+                'assets',
+                'assets as good_assets_count' => fn ($query) => $query->where('condition', 'baik'),
+                'assets as issue_assets_count' => fn ($query) => $query->where('condition', '!=', 'baik'),
+            ])
+            ->where('name', 'like', '%' . $this->search . '%')
+            ->latest()
+            ->paginate(10);
+
         return view('livewire.room-management', [
-            'rooms' => Room::where('name', 'like', '%' . $this->search . '%')
-                ->latest()->paginate(10)
+            'rooms' => $rooms,
         ])->layout('layouts.app');
     }
 
@@ -43,7 +56,7 @@ class RoomManagement extends Component
     public function store()
     {
         $this->validate([
-            'name' => 'required|unique:rooms,name,' . $this->roomId
+            'name' => 'required|unique:rooms,name,' . $this->roomId,
         ]);
 
         Room::updateOrCreate(['id' => $this->roomId], ['name' => $this->name]);
@@ -54,22 +67,32 @@ class RoomManagement extends Component
 
     public function delete($id)
     {
-        Room::destroy($id);
+        $room = Room::withCount('assets')->findOrFail($id);
+
+        if ($room->assets_count > 0) {
+            session()->flash(
+                'error',
+                "Ruangan \"{$room->name}\" tidak dapat dihapus karena masih memiliki {$room->assets_count} unit aset. Silakan pindahkan/mutasi aset terlebih dahulu."
+            );
+            return;
+        }
+
+        $room->delete();
         session()->flash('message', 'Data Ruangan berhasil dihapus.');
     }
+
     public function showAssets($roomId)
     {
-        $this->selectedRoom = \App\Models\Room::with(['assets.itemInfo', 'assets.pic'])->find($roomId);
+        $this->selectedRoom = Room::with(['assets.itemInfo', 'assets.pic'])->find($roomId);
 
         if ($this->selectedRoom) {
             $this->totalValue = $this->selectedRoom->assets->sum('price');
 
-            // Siapkan data untuk cetak di sini (sisi server)
-            $this->assetsData = $this->selectedRoom->assets->map(fn($asset) => [
+            $this->assetsData = $this->selectedRoom->assets->map(fn ($asset) => [
                 'name' => $asset->itemInfo->name,
                 'sn' => $asset->serial_number ?? '-',
                 'condition' => $asset->condition,
-                'source' => $asset->source_fund
+                'source' => $asset->source_fund,
             ])->toArray();
         }
 
@@ -78,16 +101,18 @@ class RoomManagement extends Component
 
     public function printDir()
     {
-        if (!$this->selectedRoom)
+        if (!$this->selectedRoom) {
             return;
+        }
 
         $this->dispatch('trigger-print-dir', [
             'roomName' => $this->selectedRoom->name,
             'picName' => $this->selectedRoom->assets->first()->pic->name ?? '-',
             'totalValue' => 'Rp ' . number_format($this->totalValue, 0, ',', '.'),
-            'assets' => $this->assetsData
+            'assets' => $this->assetsData,
         ]);
     }
+
     public function showQr($roomId)
     {
         $this->selectedRoom = Room::withCount('assets')->findOrFail($roomId);

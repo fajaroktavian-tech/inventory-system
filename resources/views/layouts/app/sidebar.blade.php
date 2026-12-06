@@ -37,25 +37,30 @@
                         :current="request()->routeIs(['request.approval', 'asset-loans.index'])" wire:navigate>
                         Sirkulasi
                     </flux:sidebar.item>
-
                 @endif
 
-                @if(in_array(auth()->user()->role, ['admin', 'petugas','owner', 'petugas','koordinator_guru','petugas_perpus','hubin','kaprog']))
-                <flux:sidebar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
-                    :current="request()->routeIs('sarpras.requests')" wire:navigate>
-                    Pengajuan
-
-                    @php
-                        $pendingProcurements = \App\Models\AssetProcurement::where('status', 'pending')->count();
-                        $pendingMaintenances = \App\Models\AssetMaintenance::where('status', 'pending')->count();
-                        $totalPendingSarpras = $pendingProcurements + $pendingMaintenances;
-                    @endphp
-
-                    @if($totalPendingSarpras > 0)
-                        <flux:badge color="red" size="sm" class="ml-auto" inset="right">{{ $totalPendingSarpras }}
-                        </flux:badge>
-                    @endif
+                <flux:sidebar.item icon="clock" :href="route('request.history')"
+                    :current="request()->routeIs('request.history')" wire:navigate> {{ __('Riwayat Permintaan') }}
                 </flux:sidebar.item>
+
+
+                @if(in_array(auth()->user()->role, ['admin', 'petugas', 'owner', 'petugas', 'koordinator_guru', 'petugas_perpus', 'hubin', 'kaprog']))
+                    <flux:sidebar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
+                        :current="request()->routeIs('sarpras.requests')" wire:navigate>
+                        Pengajuan
+
+                        @php
+                            $pendingProcurements = \App\Models\AssetProcurement::where('status', 'pending')->count();
+                            $pendingMaintenances = \App\Models\AssetMaintenance::where('status', 'pending')->count();
+                            $totalPendingSarpras = $pendingProcurements + $pendingMaintenances;
+                        @endphp
+
+                        @if($totalPendingSarpras > 0)
+                            <flux:badge color="red" size="sm" class="ml-auto" inset="right">{{ $totalPendingSarpras }}
+                            </flux:badge>
+                        @endif
+
+                    </flux:sidebar.item>
                 @endif
 
                 <flux:sidebar.item icon="wrench-screwdriver" :href="route('maintenance.create')" wire:navigate>
