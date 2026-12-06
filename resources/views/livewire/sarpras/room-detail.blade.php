@@ -17,10 +17,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <flux:button variant="filled" icon="qr-code" x-on:click="$flux.modal('room-detail-qr-modal').show()">
-                Cetak QR A4
-            </flux:button>
-
             <a href="{{ route('print.room.dir', $room->id) }}" target="_blank"
                 class="inline-flex items-center px-4 py-2 bg-zinc-800 text-white rounded-lg text-sm font-medium hover:bg-zinc-700">
                 <flux:icon name="printer" class="mr-2 w-4 h-4" />
@@ -218,94 +214,5 @@
                 </div>
             </div>
         @endif
-    </flux:modal>
-
-    {{-- MODAL QR CODE RUANGAN --}}
-    <flux:modal name="room-detail-qr-modal" class="md:w-[420px]">
-        @php
-            $logoPath = public_path('images/LogoSMKN7BE.png');
-            $logoBase64 = file_exists($logoPath)
-                ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
-                : null;
-        @endphp
-
-        <div class="space-y-5 text-center" x-data="{
-            printQr() {
-                const area = this.$refs.qrPrintable;
-                if (!area) return;
-
-                const win = window.open('', '_blank', 'width=820,height=900');
-                if (!win) {
-                    alert('Izinkan pop-up di browser untuk mencetak QR Code.');
-                    return;
-                }
-
-                win.document.open();
-                win.document.write(`
-                    <!DOCTYPE html>
-                    <html lang='id'>
-                    <head>
-                        <meta charset='UTF-8'>
-                        <title>Label QR Ruangan - {{ addslashes($room->name) }}</title>
-                        <style>
-                            @page { size: A4 portrait; margin: 15mm; }
-                            * { box-sizing: border-box; }
-                            body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; color: #111827; background: #fff; }
-                            .sheet { width: 100%; min-height: 250mm; display: flex; flex-direction: column; align-items: center; padding-top: 8mm; }
-                            .sticker { width: 110mm; border: 2px solid #111827; border-radius: 10px; padding: 18px 20px; text-align: center; }
-                            .sticker-header { display: flex; align-items: center; justify-content: center; gap: 10px; border-bottom: 1.5px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 12px; }
-                            .sticker-header img { width: 34px; height: 34px; object-fit: contain; }
-                            .school-name { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #374151; text-align: left; }
-                            .sub-label { font-size: 9px; color: #6b7280; text-align: left; margin-top: 1px; }
-                            .room-title { font-size: 18px; font-weight: 800; color: #111827; margin: 6px 0 12px 0; }
-                            .qr-box { display: inline-flex; padding: 10px; border: 1px dashed #9ca3af; border-radius: 8px; }
-                            .qr-box svg { width: 190px !important; height: 190px !important; display: block; }
-                            .scan-caption { font-size: 10px; font-weight: 600; color: #374151; margin-top: 12px; }
-                            .url-text { font-size: 8.5px; color: #6b7280; margin-top: 4px; word-break: break-all; }
-                        </style>
-                    </head>
-                    <body>
-                        <div class='sheet'>
-                            <div class='sticker'>
-                                <div class='sticker-header'>
-                                    @if($logoBase64)<img src='{{ $logoBase64 }}' alt='Logo'>@endif
-                                    <div>
-                                        <div class='school-name'>SMKN 7 BALEENDAH</div>
-                                        <div class='sub-label'>Transparansi Inventaris Ruangan</div>
-                                    </div>
-                                </div>
-                                <div class='room-title'>{{ $room->name }}</div>
-                                <div class='qr-box'>${area.querySelector('.qr-svg-wrap')?.innerHTML ?? ''}</div>
-                                <div class='scan-caption'>Scan QR Code untuk melihat daftar isi ruangan</div>
-                                <div class='url-text'>{{ route('rooms.public', $room->id) }}</div>
-                            </div>
-                        </div>
-                    </body>
-                    </html>
-                `);
-                win.document.close();
-                win.focus();
-                setTimeout(() => { win.print(); }, 300);
-            }
-        }">
-            <div>
-                <flux:heading size="lg">QR Code Ruangan</flux:heading>
-                <flux:subheading>Scan untuk melihat daftar isi ruangan</flux:subheading>
-            </div>
-
-            <div x-ref="qrPrintable" class="p-5 bg-white text-zinc-900 rounded-xl border border-zinc-200 inline-block mx-auto">
-                <p class="text-[11px] font-bold tracking-wider uppercase text-zinc-500">SMKN 7 BALEENDAH</p>
-                <p class="text-base font-extrabold mt-0.5 mb-3">{{ $room->name }}</p>
-                <div class="qr-svg-wrap flex justify-center">
-                    {!! $room->getQrCodeSvg(200) !!}
-                </div>
-                <p class="text-[10px] text-zinc-500 mt-2 break-all">{{ route('rooms.public', $room->id) }}</p>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-                <flux:button x-on:click="$flux.modal('room-detail-qr-modal').close()">Tutup</flux:button>
-                <flux:button variant="primary" icon="printer" x-on:click="printQr()">Cetak A4</flux:button>
-            </div>
-        </div>
     </flux:modal>
 </div>

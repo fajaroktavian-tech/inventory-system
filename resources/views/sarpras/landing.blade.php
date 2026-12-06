@@ -53,7 +53,7 @@
                         class="absolute left-0 top-full mt-0 w-56 origin-top-left rounded-xl bg-white shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none 
                 invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-[60] overflow-hidden border border-gray-100">
                         <div class="py-2">
-                            <a href="{{ route('user.request') }}"
+                            <a href="#"
                                 class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors border-b border-gray-50 group/item">
                                 <div class="p-2 bg-gray-50 rounded-lg group-hover/item:bg-white transition-colors">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -134,7 +134,7 @@
                 </p>
 
                 <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <a href="{{ route('user.request') }}"
+                    <a href="{{ route('dashboard') }}"
                         class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-red-600 text-white font-bold rounded-xl shadow-lg shadow-red-200 hover:bg-red-700 hover:-translate-y-1 transition-all duration-200">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                             stroke="currentColor" class="size-5">
@@ -544,7 +544,7 @@
                 <div>
                     <h4 class="text-zinc-900 font-bold mb-6">Layanan Digital</h4>
                     <ul class="space-y-4 text-sm font-medium text-zinc-500">
-                        <li><a href="{{ route('user.request') }}"
+                        <li><a href="#"
                                 class="hover:text-red-600 transition-colors">Permintaan Barang</a></li>
                         <li><a href="#" class="hover:text-red-600 transition-colors">Peminjaman Ruang</a></li>
                         <li><a href="{{ route('maintenance.create') }}" class="hover:text-red-600 transition-colors">Pelaporan Kerusakan</a></li>

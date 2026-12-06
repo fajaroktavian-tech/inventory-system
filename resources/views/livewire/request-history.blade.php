@@ -6,28 +6,43 @@
         </div>
 
         <div class="flex gap-2">
-    <flux:button 
-        wire:click="exportExcel" 
-        wire:loading.attr="disabled"
-        icon="document-arrow-down" 
-        variant="filled"
-    >
-        <span wire:loading.remove>Excel</span>
-        <span wire:loading>Exporting...</span>
-    </flux:button>
-</div>
+            <flux:button
+                wire:click="exportExcel"
+                wire:loading.attr="disabled"
+                icon="document-arrow-down"
+                variant="filled">
+                <span wire:loading.remove>Excel</span>
+                <span wire:loading>Exporting...</span>
+            </flux:button>
+        </div>
     </div>
 
-    {{-- Filter Section --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white p-4 rounded-2xl border border-zinc-200">
-        <flux:select wire:model.live="filterStatus" label="Status">
-            <option value="">Semua Status</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-        </flux:select>
+    <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <flux:input
+                wire:model.live.debounce.300ms="searchItem"
+                icon="magnifying-glass"
+                label="Cari Nama Barang"
+                placeholder="Contoh: Spidol, Kertas..."
+            />
 
-        <flux:input type="date" wire:model.live="filterDate" label="Tanggal" />
+            <flux:select wire:model.live="filterStatus" label="Status">
+                <option value="">Semua Status</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </flux:select>
+
+            <flux:input type="date" wire:model.live="filterDate" label="Tanggal" />
+        </div>
+
+        @if(filled($searchItem) || filled($filterStatus) || filled($filterDate))
+            <div class="flex justify-end">
+                <flux:button size="xs" variant="ghost" wire:click="resetFilters">
+                    Reset Filter
+                </flux:button>
+            </div>
+        @endif
     </div>
 
     {{-- Table Section --}}
@@ -43,7 +58,7 @@
 
             <flux:table.rows>
                 @forelse($requests as $request)
-                    <flux:table.row>
+                    <flux:table.row :key="$request->id">
                         <flux:table.cell class="whitespace-nowrap">
                             {{ \Carbon\Carbon::parse($request->request_date)->format('d M Y') }}
                         </flux:table.cell>
@@ -77,19 +92,18 @@
                             <flux:badge color="{{ $color }}" size="sm" class="uppercase font-bold">
                                 {{ $request->status }}
                             </flux:badge>
-                        </flux:table.cell>
+                        </flux:cell>
 
                         <flux:table.cell>
                             <flux:modal.trigger name="detail-{{ $request->id }}">
                                 <flux:button variant="ghost" size="sm" icon="eye"></flux:button>
                             </flux:modal.trigger>
 
-                            {{-- Modal Detail --}}
                             <flux:modal name="detail-{{ $request->id }}" class="md:w-[500px]">
                                 <div class="space-y-4">
                                     <flux:heading size="lg">Detail Permintaan</flux:heading>
                                     <flux:separator />
-                                    
+
                                     <div class="grid grid-cols-2 gap-4 text-sm">
                                         <div>
                                             <p class="text-zinc-500">Tanggal Pengajuan:</p>
