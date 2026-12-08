@@ -56,8 +56,11 @@ use App\Livewire\Sarpras\Maintenance\History;
 use App\Livewire\Sarpras\Maintenance\Index;
 use App\Http\Controllers\Sarpras\PublicRoomController;
 use App\Livewire\Sarpras\RoomDetail;
+use App\Livewire\Sarpras\PublicAssetDetail;
+
 
 Route::get('/ruangan/{room}', [PublicRoomController::class, 'show'])->name('rooms.public');
+Route::get('/aset/qr/{token}', PublicAssetDetail::class)->name('assets.public');
 
 Route::get('/', function () {
     return view('welcome');

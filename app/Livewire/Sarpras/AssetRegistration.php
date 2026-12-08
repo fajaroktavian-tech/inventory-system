@@ -336,8 +336,11 @@ class AssetRegistration extends Component
     {
         $asset = Asset::with(['itemInfo', 'room', 'pic'])->findOrFail($id);
 
-        // 1. Ambil URL QR Code
-        $qrData = $asset->serial_number ?? $asset->barcode_token;
+        if (!$asset->barcode_token) {
+            $asset->update(['barcode_token' => 'AST-' . strtoupper(bin2hex(random_bytes(4)))]);
+        }
+        
+        $qrData = route('assets.public', $asset->barcode_token);
         $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode($qrData);
 
         $qrImageContent = @file_get_contents($qrApiUrl);
@@ -372,9 +375,6 @@ class AssetRegistration extends Component
             imagedestroy($qrResized);
             imagedestroy($qrImage);
         }
-
-        // Path Font TrueType Universal (Bisa gunakan Arial/Helvetica TTF jika ada, atau fallback bawaan GD)
-        // Jalur font umum bawaan OS/PHP
         $fontPath = public_path('fonts/arial.ttf');
         $useTtf = file_exists($fontPath);
 
@@ -421,7 +421,6 @@ class AssetRegistration extends Component
             imagestring($image, 3, $startX, 142, substr($snDetail, 0, 40), $black);
         }
 
-        // E. Badge Lokasi / Ruangan (Kotak Abu-abu)
         $roomName = "RUANG : " . strtoupper($asset->room->name ?? '-');
         imagefilledrectangle($image, $startX, 175, $startX + 450, 215, $gray);
         imagerectangle($image, $startX, 175, $startX + 450, 215, $borderGray);
@@ -432,7 +431,6 @@ class AssetRegistration extends Component
             imagestring($image, 4, $startX + 15, 188, substr($roomName, 0, 35), $black);
         }
 
-        // 6. TEMPILKAN LOGO SEKOLAH di Space Kosong Bawah (Kanan Bawah)
         $logoPath = public_path('images/LogoSMKN7BE.png');
         if (file_exists($logoPath)) {
             $logoImage = @imagecreatefrompng($logoPath);
