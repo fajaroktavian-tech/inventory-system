@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Spatie\Image\Enums\Fit;
 use Spatie\Image\Image;
 
 class RoomDetail extends Component
@@ -44,25 +45,28 @@ class RoomDetail extends Component
     {
         $this->validate([
             'newPhotos' => 'required|array|min:1',
-            'newPhotos.*' => 'image|max:10240', // Maks 10MB per foto
+            'newPhotos.*' => 'image|max:10240',
         ]);
 
         $existingPhotos = $this->room->photos ?? [];
+        $folder = 'room-photos';
+        $targetDir = storage_path('app/public/' . $folder);
+
+        if (!file_exists($targetDir)) {
+            mkdir($targetDir, 0777, true);
+        }
 
         foreach ($this->newPhotos as $photo) {
-            $path = $photo->store('room-photos', 'public');
-            $fullPath = Storage::disk('public')->path($path);
+            $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $photo->getClientOriginalName());
+            $filename = time() . '_' . uniqid() . '_' . $safeName;
+            $targetPath = $targetDir . '/' . $filename;
 
-            try {
-                Image::load($fullPath)
-                    ->width(1280)
-                    ->quality(80)
-                    ->save();
-            } catch (\Throwable $e) {
-                // Jika kompresi gagal, file hasil upload tetap tersimpan
-            }
+            Image::load($photo->getRealPath())
+                ->fit(Fit::Max, 1920, 1080)
+                ->quality(75)
+                ->save($targetPath);
 
-            $existingPhotos[] = $path;
+            $existingPhotos[] = $folder . '/' . $filename;
         }
 
         $this->room->update([
