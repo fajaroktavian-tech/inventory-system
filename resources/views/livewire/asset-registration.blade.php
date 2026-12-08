@@ -52,9 +52,7 @@
             @endif
         </div>
 
-        {{-- Kelompok Kanan: Tombol Aksi Utama --}}
         <div class="flex items-center gap-2">
-            {{-- Dropdown Export --}}
             <flux:dropdown>
                 <flux:button variant="filled" icon="arrow-down-tray">Export</flux:button>
 
@@ -78,7 +76,6 @@
 
     <flux:table>
         <flux:table.columns>
-            <!-- <flux:table.column>QR</flux:table.column> -->
             <flux:table.column>Barang / SN</flux:table.column>
             <flux:table.column>Lokasi & PIC</flux:table.column>
             <flux:table.column>Kondisi</flux:table.column>
@@ -88,20 +85,13 @@
 
         <flux:table.rows>
             @foreach($assets as $asset)
-                <flux:table.row :key="$asset->id">
-                    <!-- <flux:table.cell>
-                                                                                                        <div
-                                                                                                            class="bg-white p-1 inline-block rounded border shadow-sm cursor-pointer hover:scale-110 transition-transform">
-                                                                                                            {!! $asset->getQrCode() !!}
-                                                                                                        </div>
-                                                                                                    </flux:table.cell> -->
+            <flux:table.row :key="'asset-row-' . $asset->id">
                     <flux:table.cell>
                         <p class="font-medium">{{ $asset->itemInfo->name }}</p>
                         <p class="text-xs text-zinc-500 italic">SN: {{ $asset->serial_number ?? 'N/A' }}</p>
                         <p class="text-[10px] text-blue-600">BAST:
                             {{ $asset->bast_date ? \Carbon\Carbon::parse($asset->bast_date)->format('d M Y') : 'N/A' }}
                         </p>
-                        <!-- <p class="text-[10px] text-blue-600">Masuk: {{ $asset->created_at->format('d M Y') }}</p> -->
                     </flux:table.cell>
                     <flux:table.cell>
                         <p class="text-sm">{{ $asset->room->name }}</p>
@@ -132,9 +122,9 @@
                             <flux:button variant="filled" size="sm" icon="pencil-square" wire:click="edit({{ $asset->id }})"
                                 style="background-color: #f59e0b; color: white;"></flux:button>
 
-                            <flux:modal.trigger name="print-label-{{ $asset->id }}">
-                                <flux:button variant="ghost" size="sm" icon="printer"></flux:button>
-                            </flux:modal.trigger>
+                            <flux:button variant="ghost" size="sm" icon="printer"
+                                wire:click="openPrintModal({{ $asset->id }})">
+                            </flux:button>
 
                             <flux:button variant="ghost" size="sm" icon="eye" wire:click="showDetail({{ $asset->id }})">
                             </flux:button>
@@ -227,25 +217,18 @@
                     @endif
                 </div>
             </div>
-
-            {{-- Tambahkan input Qty di sini --}}
             <div class="grid grid-cols-2 gap-4">
                 <flux:input type="number" label="Jumlah Unit (Qty)" wire:model="qty" min="1" />
                 <flux:input label="Sumber Dana" wire:model="source_fund" placeholder="BOS / BOPD / Hibah" />
             </div>
-            {{-- TAMBAHKAN INI --}}
             <div class="grid grid-cols-1">
                 <flux:input label="Serial Number (Opsional)" wire:model="serial_number"
                     placeholder="Kosongkan untuk auto-generate" />
             </div>
-            {{-- ---------------- --}}
             <div class="grid grid-cols-2 gap-4">
                 <flux:input type="date" label="Tanggal BAST" wire:model="bast_date" />
-                <!-- <flux:input type="number" label="Tahun Perolehan" wire:model="acquisition_year" /> -->
                 <flux:input type="number" label="Harga (Rp)" wire:model="price" />
             </div>
-
-            {{-- Letakkan di bawah select Kondisi Awal --}}
             <div class="grid grid-cols-2 gap-4">
                 <flux:select label="Kondisi" wire:model="condition">
                     <flux:select.option value="baik">Baik</flux:select.option>
@@ -268,28 +251,32 @@
             </div>
         </form>
     </flux:modal>
-    @foreach($assets as $asset)
-        <flux:modal name="print-label-{{ $asset->id }}" class="md:w-[400px]">
+    <flux:modal name="print-label-modal" class="md:w-[400px]">
+        @if($printAsset)
             <div class="text-center p-4">
                 <flux:heading size="lg" class="mb-4">Label Inventaris Aset</flux:heading>
 
                 <div class="bg-white p-4 border rounded shadow-inner mb-4">
-                    <div class="flex justify-center">{!! $asset->getQrCode() !!}</div>
-                    <p class="font-bold mt-2 text-sm">{{ $asset->serial_number }}</p>
-                    <p class="text-xs text-zinc-600">{{ $asset->itemInfo->name }}</p>
-                    <p class="text-[10px] text-blue-600 font-medium">Ruangan: {{ $asset->room->name }}</p>
+                    <div class="flex justify-center">
+                        {!! $printAsset->getQrCode() !!}
+                    </div>
+                    <p class="font-bold mt-2 text-sm">{{ $printAsset->serial_number }}</p>
+                    <p class="text-xs text-zinc-600">{{ $printAsset->itemInfo->name ?? '-' }}</p>
+                    <p class="text-[10px] text-blue-600 font-medium">Ruangan: {{ $printAsset->room->name ?? '-' }}</p>
+                    <p class="text-[10px] font-mono text-zinc-400 mt-1 break-all">
+                        {{ route('assets.public', $printAsset->barcode_token) }}
+                    </p>
                 </div>
 
                 <div class="mt-6 flex gap-2">
                     <flux:spacer />
-                    <!-- Tombol Download PDF Label -->
-                    <flux:button variant="primary" icon="arrow-down-tray" wire:click="downloadLabel({{ $asset->id }})">
+                    <flux:button variant="primary" icon="arrow-down-tray" wire:click="downloadLabel({{ $printAsset->id }})">
                         Download Label
                     </flux:button>
                 </div>
             </div>
-        </flux:modal>
-    @endforeach
+        @endif
+    </flux:modal>
 
     {{-- MODAL DETAIL ASET --}}
     <flux:modal name="detail-asset" class="md:w-[500px]">

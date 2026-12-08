@@ -33,8 +33,7 @@ class AssetRegistration extends Component
     public $search_pic = '';
     public $search_filter_room = '';
     public $filterRoomName = null;
-
-    // Properti untuk menyimpan pilihan yang sudah diklik
+    public $printAsset;
     public $selectedCatalogData = null;
     public $selectedRoomData = null;
     public $selectedPicData = null;
@@ -339,7 +338,7 @@ class AssetRegistration extends Component
         if (!$asset->barcode_token) {
             $asset->update(['barcode_token' => 'AST-' . strtoupper(bin2hex(random_bytes(4)))]);
         }
-        
+
         $qrData = route('assets.public', $asset->barcode_token);
         $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode($qrData);
 
@@ -460,6 +459,22 @@ class AssetRegistration extends Component
             imagepng($image);
             imagedestroy($image);
         }, 'Label-Aset-' . ($asset->serial_number ?? $asset->id) . '.png');
+    }
+
+    public function openPrintModal($id)
+    {
+        $asset = Asset::with(['itemInfo', 'room', 'pic'])->find($id);
+
+        if (!$asset) {
+            return;
+        }
+
+        if (!$asset->barcode_token) {
+            $asset->update(['barcode_token' => 'AST-' . strtoupper(bin2hex(random_bytes(4)))]);
+        }
+
+        $this->printAsset = $asset;
+        $this->js("\$flux.modal('print-label-modal').show()");
     }
 
 }
