@@ -24,6 +24,7 @@
             <option value="petugas">Petugas Gudang/Aset</option>
             <option value="owner">Owner</option>
             <option value="siswa">Siswa</option>
+            <option value="bk">Guru BK</option>
         </flux:select>
 
         <flux:button variant="primary" icon="plus" wire:click="create">Tambah User</flux:button>
@@ -73,6 +74,7 @@
                                 'petugas' => 'emerald',
                                 'guru', 'staff' => 'zinc',
                                 'owner' => 'amber',
+                                'bk' => 'amber',
                                 'siswa' => 'cyan',
                                 default => 'zinc'
                             };
@@ -148,6 +150,7 @@
                         <option value="kaprog">Kepala Program</option>
                         <option value="koordinator_guru">Koordinator Guru</option>
                         <option value="petugas_perpus">Petugas Perpustakaan</option>  
+                        <option value="bk">Guru BK</option>
                     <optgroup label="Tenaga Pendidik">
                         <option value="walikelas">Wali Kelas</option>
                         <option value="piket">Guru Piket</option>

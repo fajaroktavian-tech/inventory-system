@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
 #[Fillable([
@@ -55,6 +56,10 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+    public function isBk(): bool
+    {
+        return $this->role === 'bk';
+    }
 
     public function isPetugas(): bool
     {
@@ -65,10 +70,6 @@ class User extends Authenticatable
     {
         return $this->belongsTo(ClassModel::class, 'class_id');
     }
-
-    /**
-     * Get the user's initials
-     */
     public function initials(): string
     {
         return Str::of($this->name)
@@ -99,8 +100,6 @@ class User extends Authenticatable
     {
         return $this->hasMany(Attendance::class);
     }
-
-    // Helper untuk mendapatkan absen hari ini
     public function attendanceToday()
     {
         return $this->hasOne(Attendance::class)->where('date', now()->toDateString());
@@ -119,5 +118,35 @@ class User extends Authenticatable
     public function libraryVisits()
     {
         return $this->hasMany(LibraryVisit::class);
+    }
+    public function violations(): HasMany
+    {
+        return $this->hasMany(StudentViolation::class, 'student_id');
+    }
+
+    public function verifiedViolations(): HasMany
+    {
+        return $this->hasMany(StudentViolation::class, 'student_id')
+            ->where('status', StudentViolation::STATUS_VERIFIED);
+    }
+
+    public function recordedViolations(): HasMany
+    {
+        return $this->hasMany(StudentViolation::class, 'recorded_by');
+    }
+
+    public function totalViolationPoints(): int
+    {
+        return (int) $this->verifiedViolations()->sum('points_awarded');
+    }
+
+    public function violationThreshold(): ?ViolationThreshold
+    {
+        return ViolationThreshold::resolveForPoints($this->totalViolationPoints());
+    }
+
+    public function violationStatusLabel(): string
+    {
+        return $this->violationThreshold()?->level_label ?? 'Aman / Belum Ada Kategori';
     }
 }

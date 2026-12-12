@@ -44,7 +44,7 @@
                 </flux:sidebar.item>
 
 
-                @if(in_array(auth()->user()->role, ['admin', 'petugas', 'owner', 'petugas', 'koordinator_guru', 'petugas_perpus', 'hubin', 'kaprog']))
+                @if(in_array(auth()->user()->role, ['admin', 'petugas', 'owner', 'petugas', 'koordinator_guru', 'petugas_perpus', 'hubin', 'kaprog','bk']))
                     <flux:sidebar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
                         :current="request()->routeIs('sarpras.requests')" wire:navigate>
                         Pengajuan
@@ -103,7 +103,7 @@
                 <flux:sidebar.group :heading="__('Absensi')" class="grid mt-4">
 
                     @php
-                        $attendanceRoute = 'attendance.recapby.class'; // Default aman untuk admin/kesiswaan
+                        $attendanceRoute = 'attendance.recapby.class';
                         if (auth()->user()->role === 'walikelas') {
                             $attendanceRoute = 'attendance.class';
                         } elseif (auth()->user()->role === 'piket') {
@@ -115,6 +115,21 @@
                         :current="request()->routeIs(['attendance.*'])" wire:navigate>
                         Manajemen Absensi
                     </flux:sidebar.item>
+                </flux:sidebar.group>
+            @endif
+            {{-- MODUL PELANGGARAN --}}
+            @if(in_array(auth()->user()->role, ['admin', 'kesiswaan', 'bk', 'walikelas']))
+                <flux:sidebar.group :heading="__('Pelanggaran')" class="grid mt-4">
+                    <flux:sidebar.item icon="clipboard-document-check" :href="route('pelanggaran.index')"
+                        :current="request()->routeIs('pelanggaran.index')" wire:navigate>
+                        Rekap & Input Pelanggaran
+                    </flux:sidebar.item>
+                    @if(in_array(auth()->user()->role, ['admin', 'kesiswaan']))
+                        <flux:sidebar.item icon="exclamation-triangle" :href="route('pelanggaran.master')"
+                            :current="request()->routeIs('pelanggaran.master')" wire:navigate>
+                            Master Pelanggaran
+                        </flux:sidebar.item>
+                    @endif
                 </flux:sidebar.group>
             @endif
 
@@ -328,6 +343,27 @@
                         Input Manual/Piket
                     </flux:navbar.item>
                 @endif
+            </flux:navbar>
+        @endif
+        {{-- SUB-NAVBAR: PELANGGARAN --}}
+        @if(request()->routeIs(['pelanggaran.*']) && in_array(auth()->user()->role, ['admin', 'kesiswaan', 'bk', 'walikelas']))
+            <flux:navbar scrollable class="-mb-px px-4 lg:px-8">
+                <flux:navbar.item icon="chart-bar" :href="route('pelanggaran.index')"
+                    :current="request()->routeIs('pelanggaran.index')" wire:navigate>
+                    Rekap Poin Siswa
+                </flux:navbar.item>
+                <flux:navbar.item icon="pencil-square" :href="route('pelanggaran.catat')"
+                    :current="request()->routeIs('pelanggaran.catat')" wire:navigate>
+                    Catat Pelanggaran
+                </flux:navbar.item>
+                <flux:navbar.item icon="user-circle" :href="route('pelanggaran.riwayat')"
+                    :current="request()->routeIs('pelanggaran.riwayat')" wire:navigate>
+                    Riwayat Siswa
+                </flux:navbar.item>
+                <flux:navbar.item icon="clipboard-document-list" :href="route('pelanggaran.log')"
+                    :current="request()->routeIs('pelanggaran.log')" wire:navigate>
+                    Log Kejadian
+                </flux:navbar.item>
             </flux:navbar>
         @endif
 

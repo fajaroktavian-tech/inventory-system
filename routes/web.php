@@ -57,6 +57,11 @@ use App\Livewire\Sarpras\Maintenance\Index;
 use App\Http\Controllers\Sarpras\PublicRoomController;
 use App\Livewire\Sarpras\RoomDetail;
 use App\Livewire\Sarpras\PublicAssetDetail;
+use App\Livewire\Pelanggaran\Master as PelanggaranMaster;
+use App\Livewire\Pelanggaran\Catat as PelanggaranCatat;
+use App\Livewire\Pelanggaran\Index as PelanggaranIndex;
+use App\Livewire\Pelanggaran\Log as PelanggaranLog;
+use App\Livewire\Pelanggaran\Riwayat as PelanggaranRiwayat;
 
 
 Route::get('/ruangan/{room}', [PublicRoomController::class, 'show'])->name('rooms.public');
@@ -119,7 +124,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         return view('pdf.absent-students', compact('absentStudents', 'today'));
     })->name('attendance.export-alpa')->middleware('auth');
-    
+
     Route::get('/riwayat-permintaan', RequestHistory::class)->name('request.history');
 
 
@@ -164,6 +169,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 3. Akses Guru Piket (Input Manual & Dispensasi)
     Route::middleware(['auth', 'role:piket,admin'])->name('attendance.')->group(function () {
         Route::get('/absensi/piket', PiketEntry::class)->name('piket');
+    });
+
+    // --- MODUL PELANGGARAN SISWA ---
+    Route::middleware(['role:admin,kesiswaan,bk,walikelas'])->prefix('pelanggaran')->name('pelanggaran.')->group(function () {
+        Route::get('/', PelanggaranIndex::class)->name('index');
+        Route::get('/catat', PelanggaranCatat::class)->name('catat');
+        Route::get('/riwayat/{studentId?}', PelanggaranRiwayat::class)->name('riwayat');
+        Route::get('/log', PelanggaranLog::class)->name('log');
+        Route::get('/master', PelanggaranMaster::class)->name('master');
     });
 
     Route::get('/perpustakaan/laporan', LibraryReportIndex::class)->name('library.report.index');
