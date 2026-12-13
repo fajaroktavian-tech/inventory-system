@@ -44,12 +44,14 @@ class ClassAttendance extends Component
 
         $baseQuery = User::where('class_id', $this->class?->id ?? 0)
             ->where('role', 'siswa')
+            ->where('is_active', true)
             ->when($this->search, function ($query) {
                 $query->where('name', 'like', '%' . $this->search . '%');
             });
 
         $totalSiswa = User::where('class_id', $this->class?->id ?? 0)
             ->where('role', 'siswa')
+            ->where('is_active', true)
             ->count();
 
         $students = $baseQuery->with([
@@ -63,6 +65,7 @@ class ClassAttendance extends Component
         // Hitung statistik menggunakan data tanpa filter search agar akurat
         $allStudents = User::where('class_id', $this->class?->id ?? 0)
             ->where('role', 'siswa')
+            ->where('is_active', true)
             ->with([
                 'attendances' => function ($query) {
                     $query->whereDate('date', $this->selectedDate);
@@ -73,12 +76,10 @@ class ClassAttendance extends Component
             $attendance = $student->attendances->first();
 
             if ($attendance) {
-                // Pastikan status yang dihitung ada di dalam array $stats untuk menghindari error index
                 if (array_key_exists($attendance->status, $stats)) {
                     $stats[$attendance->status]++;
                 }
             } else {
-                // Jika tidak ada data absensi dan bukan hari libur, otomatis masuk sebagai Alpa
                 if (!$isHoliday) {
                     $stats['alpa']++;
                 }
@@ -93,10 +94,9 @@ class ClassAttendance extends Component
             'totalSiswa' => $totalSiswa,
             'stats' => $stats,
             'persentase' => $persentase,
-            'isHoliday' => $isHoliday 
+            'isHoliday' => $isHoliday
         ]);
     }
-
     public function openEditModal($attendanceId)
     {
         $attendance = Attendance::findOrFail($attendanceId);
@@ -160,7 +160,8 @@ class ClassAttendance extends Component
     public function exportPdf()
     {
         $students = User::where('class_id', $this->class->id)
-            ->where('role', 'siswa') // TAMBAHKAN INI
+            ->where('role', 'siswa')
+            ->where('is_active', true)
             ->with(['attendances' => fn($q) => $q->whereDate('date', $this->selectedDate)])
             ->get();
 

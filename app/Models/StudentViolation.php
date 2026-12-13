@@ -23,6 +23,7 @@ class StudentViolation extends Model
         'points_awarded',
         'notes',
         'occurred_at',
+        'evidence_photo',
     ];
 
     protected function casts(): array

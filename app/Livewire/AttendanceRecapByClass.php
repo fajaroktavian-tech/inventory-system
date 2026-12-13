@@ -38,7 +38,11 @@ class AttendanceRecapByClass extends Component
             ->where('is_holiday', true)
             ->exists();
 
-        $classes = ClassModel::with(['prodi', 'waliKelas', 'students'])
+        $classes = ClassModel::with([
+            'prodi',
+            'waliKelas',
+            'students' => fn ($query) => $query->where('is_active', true),
+        ])
             ->when($this->search, function ($query) {
                 $query->where('name', 'like', '%' . $this->search . '%');
             })

@@ -1,90 +1,154 @@
-<div class="space-y-6 p-4 md:p-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div class="py-6 max-w-7xl mx-auto px-4 lg:px-8 space-y-6">
+    <!-- Header Halaman -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white">Rekap Poin Pelanggaran Siswa</h1>
-            <p class="text-sm text-gray-500 dark:text-zinc-400">
-                Pantau total poin akumulatif dan status ambang batas tindak lanjut per siswa.
-            </p>
+            <flux:heading size="xl">Rekap Poin Pelanggaran Siswa</flux:heading>
+            <flux:subheading>Pantau total poin akumulatif dan status ambang batas tindak lanjut per siswa.</flux:subheading>
         </div>
 
-        <a href="{{ route('pelanggaran.catat') }}" wire:navigate
-            class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            + Catat Pelanggaran Baru
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <flux:dropdown>
+                <flux:button variant="outline" icon="arrow-down-tray" icon-trailing="chevron-down">
+                    Export
+                </flux:button>
+
+                <flux:menu>
+                    <flux:menu.item wire:click="exportExcel" icon="table-cells">
+                        Export Excel (.xlsx)
+                    </flux:menu.item>
+                    <flux:menu.item wire:click="exportPdf" icon="document-arrow-down">
+                        Export PDF (.pdf)
+                    </flux:menu.item>
+                </flux:menu>
+            </flux:dropdown>
+
+            <flux:button :href="route('pelanggaran.catat')" variant="primary" color="blue" icon="plus" wire:navigate>
+                Catat Pelanggaran Baru
+            </flux:button>
+        </div>
     </div>
 
     @if (session()->has('message'))
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
             {{ session('message') }}
         </div>
     @endif
 
-    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 class="text-base font-semibold text-gray-900 dark:text-white">Daftar Rekap Akumulatif Siswa</h2>
+    <!-- Kartu Ringkasan -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <flux:card class="space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Total Siswa Terpantau
+            </div>
+            <div class="text-2xl font-bold text-zinc-900 dark:text-white">
+                {{ $summary['total_students'] ?? 0 }}
+            </div>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                Siswa aktif sesuai filter saat ini
+            </div>
+        </flux:card>
 
-            <div class="flex flex-wrap gap-2">
+        <flux:card class="space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                Siswa Punya Poin
+            </div>
+            <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                {{ $summary['with_points'] ?? 0 }}
+            </div>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                Memiliki minimal 1 poin terverifikasi
+            </div>
+        </flux:card>
+
+        <flux:card class="space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                Masuk Ambang Batas
+            </div>
+            <div class="text-2xl font-bold text-rose-600 dark:text-rose-400">
+                {{ $summary['threshold_reached'] ?? 0 }}
+            </div>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                Perlu perhatian / tindak lanjut pembinaan
+            </div>
+        </flux:card>
+    </div>
+
+    <!-- Tabel Rekapitulasi -->
+    <flux:card class="p-0 overflow-hidden">
+        <div class="flex flex-col gap-3 border-b border-zinc-200 dark:border-zinc-700 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <flux:heading size="lg">Daftar Rekap Akumulatif Siswa</flux:heading>
+
+            <div class="flex flex-wrap items-center gap-2">
                 @if (! $isWalikelasLocked)
-                    <select wire:model.live="filterClassId"
-                        class="rounded-lg border-gray-300 text-sm shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
-                        <option value="">Semua Kelas</option>
-                        @foreach ($classes as $cls)
-                            <option value="{{ $cls->id }}">{{ $cls->name }}</option>
-                        @endforeach
-                    </select>
+                    <div class="w-44">
+                        <flux:select wire:model.live="filterClassId" placeholder="Semua Kelas">
+                            <flux:select.option value="">Semua Kelas</flux:select.option>
+                            @foreach ($classes as $cls)
+                                <flux:select.option value="{{ $cls->id }}">{{ $cls->name }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                    </div>
                 @endif
 
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIS..."
-                    class="w-56 rounded-lg border-gray-300 text-sm shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
+                <div class="w-60">
+                    <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass"
+                        placeholder="Cari nama atau NIS..." />
+                </div>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 text-sm dark:divide-zinc-700">
-                <thead class="bg-gray-50 text-left text-xs font-semibold uppercase text-gray-600 dark:bg-zinc-800 dark:text-zinc-300">
-                    <tr>
-                        <th class="px-3 py-2">Siswa</th>
-                        <th class="px-3 py-2">Kelas</th>
-                        <th class="px-3 py-2 text-center">Jumlah Kejadian</th>
-                        <th class="px-3 py-2 text-center">Total Poin</th>
-                        <th class="px-3 py-2">Status Ambang Batas</th>
-                        <th class="px-3 py-2 text-right">Aksi</th>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-xs font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+                        <th class="py-3 px-4">Siswa</th>
+                        <th class="py-3 px-4">Kelas</th>
+                        <th class="py-3 px-4 text-center">Jumlah Kejadian</th>
+                        <th class="py-3 px-4 text-center">Total Poin</th>
+                        <th class="py-3 px-4">Status Ambang Batas</th>
+                        <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700 text-sm text-zinc-800 dark:text-zinc-200">
                     @forelse ($students as $student)
                         @php $pts = (int) ($student->total_points ?? 0); @endphp
-                        <tr>
-                            <td class="px-3 py-2.5">
-                                <div class="font-medium text-gray-900 dark:text-white">{{ $student->name }}</div>
-                                <div class="text-xs text-gray-500 dark:text-zinc-400">NIS: {{ $student->nis ?? '-' }}</div>
+                        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition">
+                            <td class="py-3.5 px-4">
+                                <div class="font-semibold text-zinc-900 dark:text-white">{{ $student->name }}</div>
+                                <div class="text-xs text-zinc-500 dark:text-zinc-400">NIS: {{ $student->nis ?? '-' }}</div>
                             </td>
-                            <td class="px-3 py-2.5 text-gray-700 dark:text-zinc-300">{{ $student->class?->name ?? '-' }}</td>
-                            <td class="px-3 py-2.5 text-center text-gray-700 dark:text-zinc-300">{{ $student->verified_violations_count }}x</td>
-                            <td class="px-3 py-2.5 text-center">
-                                <span class="font-bold {{ $pts > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400' }}">
+                            <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-400">
+                                {{ $student->class?->name ?? '-' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-medium">
+                                <flux:badge size="sm" color="zinc">{{ $student->verified_violations_count }}x</flux:badge>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="font-bold {{ $pts > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400' }}">
                                     {{ $pts }}
                                 </span>
                             </td>
-                            <td class="px-3 py-2.5">
-                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium {{ $pts > 0 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' }}">
+                            <td class="py-3.5 px-4">
+                                <flux:badge size="sm" :color="$pts > 0 ? 'amber' : 'emerald'">
                                     {{ $student->threshold_label }}
-                                </span>
+                                </flux:badge>
                             </td>
-                            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-3">
-                                <a href="{{ route('pelanggaran.catat', ['student_id' => $student->id]) }}" wire:navigate
-                                    class="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
-                                    + Catat
-                                </a>
-                                <a href="{{ route('pelanggaran.riwayat', ['studentId' => $student->id]) }}" wire:navigate
-                                    class="text-xs font-medium text-gray-700 hover:underline dark:text-zinc-300">
-                                    Riwayat
-                                </a>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <flux:button :href="route('pelanggaran.catat', ['student_id' => $student->id])"
+                                        variant="subtle" size="sm" icon="plus" wire:navigate>
+                                        Catat
+                                    </flux:button>
+                                    <flux:button :href="route('pelanggaran.riwayat', ['studentId' => $student->id])"
+                                        variant="subtle" size="sm" icon="clock" wire:navigate>
+                                        Riwayat
+                                    </flux:button>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-3 py-6 text-center text-gray-500 dark:text-zinc-400">
+                            <td colspan="6" class="py-8 text-center text-zinc-500">
                                 Tidak ada data siswa yang cocok.
                             </td>
                         </tr>
@@ -93,8 +157,8 @@
             </table>
         </div>
 
-        <div class="mt-4">
+        <div class="p-4 border-t border-zinc-200 dark:border-zinc-700">
             {{ $students->links() }}
         </div>
-    </div>
+    </flux:card>
 </div>

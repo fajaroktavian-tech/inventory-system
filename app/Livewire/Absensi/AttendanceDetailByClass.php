@@ -40,12 +40,12 @@ class AttendanceDetailByClass extends Component
     {
         $this->class = ClassModel::with(['waliKelas', 'prodi'])->findOrFail($this->classId);
 
-        $query = $this->class->students()->orderBy('name');
+        $query = $this->class->students()
+            ->where('is_active', true)
+            ->orderBy('name');
 
         if (!empty($this->search)) {
             $query->where('name', 'like', '%' . $this->search . '%');
-            // Opsional: Tambahkan pencarian berdasarkan NIS juga
-            // ->orWhere('nis', 'like', '%' . $this->search . '%');
         }
 
         $students = $query->get();

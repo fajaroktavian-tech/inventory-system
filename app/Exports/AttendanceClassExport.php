@@ -17,6 +17,8 @@ class AttendanceClassExport implements FromCollection
     public function collection()
     {
         return User::where('class_id', $this->classId)
+            ->where('role', 'siswa')
+            ->where('is_active', true)
             ->with(['attendances' => fn($q) => $q->whereDate('date', $this->date)])
             ->get()
             ->map(fn($student) => [
