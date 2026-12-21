@@ -71,8 +71,6 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/absensi/monitoring', AttendanceMonitor::class)->name('monitor');
-
 Route::get('/sarpras', function () {
     // Ambil data yang diperlukan
     $totalItems = \App\Models\Item::sum('stock');
@@ -93,8 +91,6 @@ Route::get('/sarpras', function () {
 
 Route::get('/kios-permintaan', RfidRequest::class)->name('rfid.request');
 
-Route::get('/monitor-aktivitas', ActivityMonitor::class)->name('monitor.aktivitas');
-
 Route::get('/kios-aset', AssetRfidLoan::class)->name('kios-aset');
 
 Route::get('/kios', KiosGateway::class)->name('kios.gateway');
@@ -106,6 +102,10 @@ Route::get('/perpustakaan/buku-tamu', BukuTamuScanner::class)->name('perpustakaa
 
 // --- AKSES TERPROTEKSI (HARUS LOGIN) ---
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Monitoring (wajib login: menampilkan data per siswa & nama pemohon)
+    Route::get('/absensi/monitoring', AttendanceMonitor::class)->name('monitor');
+    Route::get('/monitor-aktivitas', ActivityMonitor::class)->name('monitor.aktivitas');
 
     // Dashboard Utama
     Route::get('dashboard', Dashboard::class)->name('dashboard');
