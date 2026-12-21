@@ -66,6 +66,13 @@
                             <td class="p-3 pt-4 text-xs text-zinc-600 whitespace-nowrap">
                                 {{ $item->created_at->format('d M Y') }}
                                 <div class="text-zinc-400">{{ $item->created_at->format('H:i') }}</div>
+                                @if($item->status === 'pending')
+                                    @php $umurHari = (int) $item->created_at->copy()->startOfDay()->diffInDays(now()->startOfDay()); @endphp
+                                    <div class="mt-1 inline-block rounded px-1.5 py-0.5 font-semibold
+                                        {{ $umurHari >= 7 ? 'bg-red-100 text-red-700' : ($umurHari >= 3 ? 'bg-orange-100 text-orange-700' : 'bg-yellow-100 text-yellow-800') }}">
+                                        {{ $umurHari === 0 ? 'Menunggu sejak hari ini' : 'Menunggu ' . $umurHari . ' hari' }}
+                                    </div>
+                                @endif
                             </td>
 
                             <td class="p-3 pt-4">

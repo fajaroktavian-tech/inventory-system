@@ -60,9 +60,18 @@
                             default => 'zinc'
                         };
                     @endphp
-                    <flux:badge :color="$badgeColor" size="sm" inset="top bottom">
-                        {{ ucfirst($request->status) }}
-                    </flux:badge>
+                    <div class="flex flex-col items-end gap-1">
+                        <flux:badge :color="$badgeColor" size="sm" inset="top bottom">
+                            {{ ucfirst($request->status) }}
+                        </flux:badge>
+                        @if($request->status === 'pending')
+                            @php $umurHari = (int) \Carbon\Carbon::parse($request->request_date)->startOfDay()->diffInDays(now()->startOfDay()); @endphp
+                            <span class="rounded px-1.5 py-0.5 text-xs font-semibold
+                                {{ $umurHari >= 7 ? 'bg-red-100 text-red-700' : ($umurHari >= 3 ? 'bg-orange-100 text-orange-700' : 'bg-yellow-100 text-yellow-800') }}">
+                                {{ $umurHari === 0 ? 'Menunggu sejak hari ini' : 'Menunggu ' . $umurHari . ' hari' }}
+                            </span>
+                        @endif
+                    </div>
                 </div>
 
                 @if($request->notes)
