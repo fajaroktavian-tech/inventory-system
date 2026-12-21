@@ -15,12 +15,23 @@ class AssetLoanManagement extends Component
     use WithPagination;
 
     public $search = '';
+    public $statusFilter = '';
     public $search_user = '';
     public $selectedUser = null;
     public $loanId, $asset_id, $user_id, $loan_date, $due_date, $notes;
     public $isModalOpen = false;
     public $search_asset = '';
     public $selectedAsset = null;
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedStatusFilter()
+    {
+        $this->resetPage();
+    }
 
     public function selectUser($id)
     {
@@ -82,6 +93,14 @@ class AssetLoanManagement extends Component
         return view('livewire.asset-loan-management', [
             'stats' => $stats,
             'loans' => AssetLoan::with(['asset.itemInfo', 'user.class'])
+                ->when(in_array($this->statusFilter, ['active', 'returned']), function ($query) {
+                    $query->where('status', $this->statusFilter);
+                })
+                ->when($this->statusFilter === 'overdue', function ($query) {
+                    $query->where('status', 'active')
+                        ->whereNotNull('due_date')
+                        ->whereDate('due_date', '<', today());
+                })
                 ->where(function ($query) {
                     $query->whereHas('user', function ($q) {
                         $q->where('name', 'like', '%' . $this->search . '%');

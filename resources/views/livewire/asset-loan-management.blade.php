@@ -28,6 +28,13 @@
     <flux:card>
         <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
             <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Cari peminjam, nama barang, atau SN..." class="max-w-md w-full" />
+
+            <flux:select wire:model.live="statusFilter" placeholder="Semua Status" class="max-w-48 w-full">
+                <flux:select.option value="">Semua Status</flux:select.option>
+                <flux:select.option value="active">Dipinjam</flux:select.option>
+                <flux:select.option value="returned">Dikembalikan</flux:select.option>
+                <flux:select.option value="overdue">Terlambat</flux:select.option>
+            </flux:select>
             
             <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                 <flux:dropdown>
