@@ -111,22 +111,21 @@ class LibraryDashboardIndex extends Component
         $todayVisitsPagination =$queryTodayReport->latest('visit_time')->paginate(5);
 
 
-        // --- DATA DUMMY (SESUAI PERMINTAAN) ---
-        
-        $statisticsDummy = [
-            'total_books' => '1.2k', // Dummy
-            'total_borrowed' => '450', // Dummy
-        ];
+        // Statistik pengunjung bulan ini (REAL, dari tap kartu di buku tamu)
+        $monthRange = [Carbon::now()->startOfMonth()->toDateString(), Carbon::today()->toDateString()];
+        $totalThisMonth = LibraryVisit::whereBetween('visit_date', $monthRange)->count();
+        $uniqueVisitorsMonth = LibraryVisit::whereBetween('visit_date', $monthRange)
+            ->distinct('user_id')->count('user_id');
 
-        // 5 Buku Terpopuler (List Dummy)
-        $topBooksDummy = [
-            ['title' => 'Laskar Pelangi', 'author' => 'Andrea Hirata', 'borrow_count' => 120],
-            ['title' => 'Bumi', 'author' => 'Tere Liye', 'borrow_count' => 88],
-            ['title' => 'Filosofi Teras', 'author' => 'Henry Manampiring', 'borrow_count' => 75],
-            ['title' => 'Harry Potter', 'author' => 'J.K. Rowling', 'borrow_count' => 60],
-            ['title' => 'Negeri 5 Menara', 'author' => 'A. Fuadi', 'borrow_count' => 55],
-        ];
-
+        // 5 kelas dengan pengunjung terbanyak bulan ini (REAL)
+        $topClasses = LibraryVisit::whereBetween('visit_date', $monthRange)
+            ->join('users', 'library_visits.user_id', '=', 'users.id')
+            ->join('class_models', 'users.class_id', '=', 'class_models.id')
+            ->select('class_models.name as class_name', DB::raw('count(*) as total'))
+            ->groupBy('class_models.name')
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
 
         // Menggunakan layout utama aplikasi
         return view('livewire.perpustakaan.library-dashboard-index', [
@@ -137,9 +136,9 @@ class LibraryDashboardIndex extends Component
             'totalPurposeMembacaMonth' => $totalPurposeMembacaMonth,
             'todayVisitsPagination' => $todayVisitsPagination,
 
-            // Data DUMMY
-            'statisticsDummy' => $statisticsDummy,
-            'topBooksDummy' => $topBooksDummy,
+            'totalThisMonth' => $totalThisMonth,
+            'uniqueVisitorsMonth' => $uniqueVisitorsMonth,
+            'topClasses' => $topClasses,
         ])->layout('layouts.app');
     }
 }

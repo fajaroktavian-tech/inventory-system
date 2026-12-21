@@ -39,15 +39,17 @@
             </a>
         </div>
 
-        <div class="bg-gray-100 p-8 rounded-2xl border border-gray-200 opacity-70">
-            <div class="w-12 h-12 bg-gray-200 text-gray-500 rounded-xl flex items-center justify-center mb-6">
+        <div class="bg-white p-8 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
+                    <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v6l-1-.75L9 10V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z" />
                 </svg>
             </div>
             <h3 class="text-xl font-bold mb-2">Perpustakaan</h3>
-            <p class="text-gray-500 mb-6">Modul katalog buku dan peminjaman perpustakaan akan segera hadir.</p>
-            <span class="text-gray-400 font-semibold">Segera Hadir</span>
+            <p class="text-gray-500 mb-6">Daftar pengunjung perpustakaan: tap kartu pada RFID reader saat masuk, kunjungan langsung tercatat.</p>
+            <a href="{{ route('perpustakaan.buku-tamu') }}" class="text-emerald-600 font-semibold inline-flex items-center">
+                Buka Buku Tamu &rarr;
+            </a>
         </div>
 
     </div>

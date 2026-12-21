@@ -9,39 +9,30 @@
         </div>
     </div>
 
-    {{-- GRUP KARTU STATISTIK (DUMMY & REAL MIXED) --}}
+    {{-- GRUP KARTU STATISTIK PENGUNJUNG (DATA ASLI DARI BUKU TAMU) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 
-        {{-- Kartu DUMMY 1: Total Buku Katalog --}}
+        {{-- Kartu: Pengunjung Bulan Ini --}}
         <flux:card class="flex items-center gap-4 border border-zinc-200">
-            <div
-                class="p-3 bg-red-50 dark:bg-red-950 rounded-2xl border border-red-100 dark:border-red-800 flex items-center justify-center">
-                <flux:icon.book-open class="size-7 text-red-600 dark:text-red-300" />
+            <div class="p-3 bg-sky-50 dark:bg-sky-950 rounded-2xl border border-sky-100 dark:border-sky-800 flex items-center justify-center">
+                <flux:icon.calendar-days class="size-7 text-sky-600 dark:text-sky-300" />
             </div>
             <div>
-                <flux:heading size="sm" class="text-zinc-500">Total Buku Katalog</flux:heading>
-                <flux:heading size="xl" class="font-black text-gray-950">{{ $statisticsDummy['total_books'] }} Unit
-                </flux:heading>
-                <flux:subheading class="text-[10px] font-bold mt-0.5 text-zinc-400 uppercase tracking-widest">(Dummy)
-                </flux:subheading>
+                <flux:heading size="sm" class="text-zinc-500">Pengunjung Bulan Ini</flux:heading>
+                <flux:heading size="xl" class="font-black text-gray-950">{{ $totalThisMonth }} Kunjungan</flux:heading>
+                <flux:subheading class="text-[10px] font-bold mt-0.5 text-zinc-400 uppercase tracking-widest">Dari tap kartu buku tamu</flux:subheading>
             </div>
         </flux:card>
 
-        {{-- Kartu DUMMY 2: Buku Terpinjam (Sirkulasi) --}}
-        <flux:card
-            class="flex items-center gap-4 border border-zinc-200 relative overflow-hidden bg-white dark:bg-zinc-900 shadow-none">
-            <flux:icon.key class="absolute top-3 right-3 h-14 text-zinc-100 dark:text-zinc-800" />
-            <div
-                class="p-3 bg-orange-50 dark:bg-orange-950 rounded-2xl border border-orange-100 dark:border-orange-800 flex items-center justify-center p-3">
-                <flux:icon.rectangle-stack class="size-7 text-orange-600 dark:text-orange-300" />
+        {{-- Kartu: Pengunjung Unik Bulan Ini --}}
+        <flux:card class="flex items-center gap-4 border border-zinc-200">
+            <div class="p-3 bg-violet-50 dark:bg-violet-950 rounded-2xl border border-violet-100 dark:border-violet-800 flex items-center justify-center">
+                <flux:icon.identification class="size-7 text-violet-600 dark:text-violet-300" />
             </div>
             <div>
-                <flux:heading size="sm" class="text-zinc-500">Buku Sedang Terpinjam</flux:heading>
-                <flux:heading size="xl" class="font-black text-gray-950">{{ $statisticsDummy['total_borrowed'] }} Unit
-                </flux:heading>
-                <flux:subheading
-                    class="text-[10px] font-bold mt-0.5 text-orange-600 dark:text-orange-400 uppercase tracking-widest">
-                    (Dummy Sirkulasi)</flux:subheading>
+                <flux:heading size="sm" class="text-zinc-500">Pengunjung Unik Bulan Ini</flux:heading>
+                <flux:heading size="xl" class="font-black text-gray-950">{{ $uniqueVisitorsMonth }} Orang</flux:heading>
+                <flux:subheading class="text-[10px] font-bold mt-0.5 text-zinc-400 uppercase tracking-widest">Siswa/guru berbeda</flux:subheading>
             </div>
         </flux:card>
 
@@ -213,31 +204,21 @@
             </flux:card>
         </div>
 
-        {{-- KOLOM KANAN (DUMMY: BUKU POPULER) - 1 Kolom Sempit - Tetap Sama --}}
+        {{-- KOLOM KANAN: KELAS PENGUNJUNG TERBANYAK BULAN INI (DATA ASLI) --}}
         <div class="lg:col-span-1">
-            <flux:card class="border border-zinc-200 h-full relative overflow-hidden bg-white/40 dark:bg-black/20">
-                <flux:icon.key class="absolute top-5 right-5 h-20 text-zinc-200 dark:text-zinc-800" />
-                <flux:heading size="lg" class="font-black text-gray-950 mb-5">5 Buku Terpopuler Bulan Ini</flux:heading>
+            <flux:card class="border border-zinc-200 h-full relative overflow-hidden">
+                <flux:heading size="lg" class="font-black text-gray-950 mb-5">Kelas Pengunjung Terbanyak Bulan Ini</flux:heading>
 
                 <div class="space-y-4 relative z-10">
-                    {{-- Pastikan ada simbol $ di depan topBooksDummy --}}
-                    @foreach($topBooksDummy as $book)
-                        <div
-                            class="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 flex items-center justify-between opacity-60">
-                            <div>
-                                <flux:heading size="sm" class="font-black text-gray-950 leading-tight">{{ $book['title'] }}
-                                </flux:heading>
-                                <p class="text-[11px] text-zinc-500 font-bold uppercase tracking-widest mt-1">
-                                    {{ $book['author'] }}</p>
-                            </div>
-                            <flux:badge color="zinc" size="sm"
-                                class="text-[10px] font-black uppercase tracking-wider shrink-0">{{ $book['borrow_count'] }}
-                                Pinjaman</flux:badge>
+                    @forelse($topClasses as $row)
+                        <div class="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 flex items-center justify-between">
+                            <flux:heading size="sm" class="font-black text-gray-950 leading-tight">{{ $row->class_name }}</flux:heading>
+                            <flux:badge color="emerald" size="sm" class="text-[10px] font-black uppercase tracking-wider shrink-0">{{ $row->total }} Kunjungan</flux:badge>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="text-sm text-zinc-500">Belum ada kunjungan tercatat bulan ini. Siswa tap kartu pada RFID reader di perpustakaan untuk tercatat.</p>
+                    @endforelse
                 </div>
-                <flux:subheading class="mt-6 font-black uppercase tracking-[0.4em] text-sm text-zinc-500 text-center">
-                    (FITUR DUMMY SIRKULASI)</flux:subheading>
             </flux:card>
         </div>
     </div>
