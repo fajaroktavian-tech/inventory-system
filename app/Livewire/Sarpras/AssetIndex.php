@@ -5,6 +5,7 @@ namespace App\Livewire\Sarpras;
 use App\Models\Asset;
 use App\Models\Room;
 use App\Models\User;
+use App\Support\AssetSearchSynonyms;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Flux\Flux;
@@ -42,11 +43,15 @@ class AssetIndex extends Component
         // relasi activeLoan.user (jika ada relasi peminjaman aktif ke user)
         $assets = Asset::with(['itemInfo', 'room', 'pic', 'activeLoan.user'])
             ->when($this->search, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('serial_number', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('itemInfo', function ($sub) {
-                          $sub->where('name', 'like', '%' . $this->search . '%');
-                      });
+                $terms = AssetSearchSynonyms::terms($this->search);
+                $query->where(function ($q) use ($terms) {
+                    foreach ($terms as $term) {
+                        $q->orWhere('serial_number', 'like', '%' . $term . '%')
+                          ->orWhereHas('itemInfo', function ($sub) use ($term) {
+                              $sub->where('name', 'like', '%' . $term . '%')
+                                  ->orWhere('brand', 'like', '%' . $term . '%');
+                          });
+                    }
                 });
             })
             ->when($this->filterStatus, function ($q) {
@@ -104,11 +109,15 @@ class AssetIndex extends Component
     {
         $assets = Asset::with(['itemInfo', 'room', 'pic', 'activeLoan.user'])
             ->when($this->search, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('serial_number', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('itemInfo', function ($sub) {
-                          $sub->where('name', 'like', '%' . $this->search . '%');
-                      });
+                $terms = AssetSearchSynonyms::terms($this->search);
+                $query->where(function ($q) use ($terms) {
+                    foreach ($terms as $term) {
+                        $q->orWhere('serial_number', 'like', '%' . $term . '%')
+                          ->orWhereHas('itemInfo', function ($sub) use ($term) {
+                              $sub->where('name', 'like', '%' . $term . '%')
+                                  ->orWhere('brand', 'like', '%' . $term . '%');
+                          });
+                    }
                 });
             })
             ->when($this->filterStatus, function ($q) {

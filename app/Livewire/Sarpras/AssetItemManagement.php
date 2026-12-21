@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Sarpras;
 
+use App\Support\AssetSearchSynonyms;
+
 use App\Models\AssetItem;
 use App\Models\Category;
 use Livewire\Component;
@@ -35,8 +37,14 @@ class AssetItemManagement extends Component
     {
         return view('livewire.asset-item-management', [
             'items' => AssetItem::with('category')
-                ->where('name', 'like', '%' . $this->search . '%')
-                ->orWhere('brand', 'like', '%' . $this->search . '%')
+                ->when($this->search, function ($query) {
+                    $query->where(function ($q) {
+                        foreach (AssetSearchSynonyms::terms($this->search) as $term) {
+                            $q->orWhere('name', 'like', '%' . $term . '%')
+                              ->orWhere('brand', 'like', '%' . $term . '%');
+                        }
+                    });
+                })
                 ->latest()->paginate(10),
 
             'filteredCategories' => strlen($this->search_category) > 1

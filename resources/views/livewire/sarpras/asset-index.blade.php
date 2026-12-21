@@ -126,8 +126,14 @@
                     </flux:table.row>
                 @empty
                     <flux:table.row>
-                        <flux:table.cell colspan="6" class="text-center py-10 text-zinc-500 italic">
-                            Tidak ada data aset yang ditemukan.
+                        <flux:table.cell colspan="6" class="text-center py-10 text-zinc-500">
+                            @if($search)
+                                Tidak ada aset yang cocok dengan pencarian
+                                <span class="font-semibold">"{{ $search }}"</span>.
+                                <div class="text-xs mt-1">Coba kata lain, misalnya "kamera" untuk Camera/CCTV atau "proyektor" untuk Infocus, atau longgarkan filter status/kondisi.</div>
+                            @else
+                                Tidak ada data aset yang ditemukan.
+                            @endif
                         </flux:table.cell>
                     </flux:table.row>
                 @endforelse

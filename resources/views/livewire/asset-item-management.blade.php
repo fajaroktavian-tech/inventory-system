@@ -27,7 +27,7 @@
         </flux:table.columns>
 
         <flux:table.rows>
-            @foreach($items as $item)
+            @forelse($items as $item)
                 <flux:table.row :key="$item->id">
                     <flux:table.cell>
                         @if($item->image)
@@ -60,7 +60,19 @@
                             </div>
                         </flux:table.cell>
                 </flux:table.row>
-            @endforeach
+            @empty
+                <flux:table.row>
+                    <flux:table.cell colspan="6" class="text-center py-10 text-zinc-500">
+                        @if($search)
+                            Tidak ada katalog aset yang cocok dengan pencarian
+                            <span class="font-semibold">"{{ $search }}"</span>.
+                            <div class="text-xs mt-1">Coba kata lain, misalnya "kamera" untuk Camera/CCTV atau "proyektor" untuk Infocus.</div>
+                        @else
+                            Belum ada data katalog aset.
+                        @endif
+                    </flux:table.cell>
+                </flux:table.row>
+            @endforelse
         </flux:table.rows>
     </flux:table>
 
