@@ -34,7 +34,7 @@
 
                 @if(auth()->user()->role === 'admin' || auth()->user()->role === 'petugas' || auth()->user()->role === 'owner')
                     <flux:sidebar.item icon="arrows-right-left" :href="route('request.approval')"
-                        :current="request()->routeIs(['request.approval', 'asset-loans.index'])" wire:navigate>
+                        :current="request()->routeIs(['request.approval', 'asset-loans.index', 'device.status'])" wire:navigate>
                         Sirkulasi
                     </flux:sidebar.item>
                 @endif
@@ -197,7 +197,7 @@
         @endif
 
         {{-- SUB-NAVBAR: SIRKULASI --}}
-        @if(request()->routeIs(['request.approval', 'asset-loans.index']))
+        @if(request()->routeIs(['request.approval', 'asset-loans.index', 'device.status']))
             <flux:navbar scrollable class="-mb-px px-4 lg:px-8">
                 <flux:navbar.item icon="check-badge" :href="route('request.approval')"
                     :current="request()->routeIs('request.approval')" wire:navigate>Persetujuan BHP
@@ -209,6 +209,8 @@
                 </flux:navbar.item>
                 <flux:navbar.item icon="rectangle-stack" :href="route('asset-loans.index')"
                     :current="request()->routeIs('asset-loans.index')" wire:navigate>Peminjaman Aset</flux:navbar.item>
+                <flux:navbar.item icon="computer-desktop" :href="route('device.status')"
+                    :current="request()->routeIs('device.status')" wire:navigate>Status Komputer</flux:navbar.item>
             </flux:navbar>
         @endif
 

@@ -62,7 +62,12 @@ use App\Livewire\Pelanggaran\Catat as PelanggaranCatat;
 use App\Livewire\Pelanggaran\Index as PelanggaranIndex;
 use App\Livewire\Pelanggaran\Log as PelanggaranLog;
 use App\Livewire\Pelanggaran\Riwayat as PelanggaranRiwayat;
+use App\Livewire\DeviceStatus;
+use App\Http\Controllers\Api\DeviceHeartbeatController;
 
+
+// Heartbeat komputer operasional (dilindungi token, tanpa login)
+Route::post('/device-heartbeat', [DeviceHeartbeatController::class, 'store'])->name('device.heartbeat');
 
 Route::get('/ruangan/{room}', [PublicRoomController::class, 'show'])->name('rooms.public');
 Route::get('/aset/qr/{token}', PublicAssetDetail::class)->name('assets.public');
@@ -192,6 +197,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/asset-master', AssetItemManagement::class)->name('asset-master.index');
         Route::get('/asset-registration', AssetRegistration::class)->name('asset-registration.index');
         Route::get('/asset-loans', AssetLoanManagement::class)->name('asset-loans.index');
+        Route::get('/status-perangkat', DeviceStatus::class)->name('device.status');
         Route::get('/asset-report', AssetReport::class)->name('asset-report');
         Route::get('/pdf/room-dir/{room}', [PrintController::class, 'printRoomDir'])->name('print.room.dir');
         Route::get('/admin/assets', AssetIndex::class)->name('admin.assets');
