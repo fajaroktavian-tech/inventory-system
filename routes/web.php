@@ -35,6 +35,7 @@ use App\Livewire\Absensi\AttendanceMonitor;
 use App\Livewire\Absensi\AttendanceReport;
 use App\Livewire\ClassAttendanceRecap;
 use App\Livewire\Absensi\PiketEntry;
+use App\Livewire\Absensi\PklManagement;
 use App\Livewire\Sarpras\AssetRequestIndex;
 use App\Models\Item;
 use App\Models\Room;
@@ -121,9 +122,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         $today = Carbon\Carbon::today();
         $attendedIds = \App\Models\Attendance::where('date', $today)->pluck('user_id');
 
+        $pklIds = \App\Models\PklAssignment::studentIdsOn($today->toDateString());
+
         $absentStudents = \App\Models\User::where('role', 'siswa')
             ->where('is_active', true)
             ->whereNotIn('id', $attendedIds)
+            ->whereNotIn('id', $pklIds)
             ->with('class')
             ->get();
 
@@ -174,6 +178,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 3. Akses Guru Piket (Input Manual & Dispensasi)
     Route::middleware(['auth', 'role:piket,admin'])->name('attendance.')->group(function () {
         Route::get('/absensi/piket', PiketEntry::class)->name('piket');
+    });
+
+    // 4. Status PKL (periode per program keahlian/kelas, tanpa konfirmasi piket)
+    Route::middleware(['auth', 'role:admin,kesiswaan'])->name('attendance.')->group(function () {
+        Route::get('/absensi/pkl', PklManagement::class)->name('pkl');
     });
 
     // --- MODUL PELANGGARAN SISWA ---

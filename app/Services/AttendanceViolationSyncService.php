@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Attendance;
+use App\Models\PklAssignment;
 use App\Models\StudentViolation;
 use App\Models\User;
 use App\Models\ViolationType;
@@ -72,11 +73,15 @@ class AttendanceViolationSyncService
             ];
         }
 
+        // Siswa yang sedang PKL pada tanggal ini tidak boleh kena alpa/pelanggaran.
+        $pklStudentIds = PklAssignment::studentIdsOn($targetDate);
+
         $created = 0;
         $skipped = 0;
 
         DB::transaction(function () use (
             $attendances,
+            $pklStudentIds,
             $lateType,
             $alphaType,
             $actorId,
@@ -86,6 +91,18 @@ class AttendanceViolationSyncService
         ) {
             // A. Proses record absensi yang sudah ada di tabel attendances (terlambat / alpa)
             foreach ($attendances as $att) {
+                // Catatan alpa lama milik siswa PKL dikoreksi menjadi PKL, tanpa pelanggaran.
+                if ($pklStudentIds->contains($att->user_id)
+                    && in_array(strtolower(trim((string) $att->status)), ['alpa', 'alpha'], true)) {
+                    $att->update(['status' => 'pkl', 'note' => 'PKL (dikoreksi otomatis dari alpa)']);
+                    // Batalkan poin alpa yang mungkin sudah terlanjur tercatat untuk hari itu.
+                    StudentViolation::where('attendance_id', $att->id)
+                        ->where('status', '!=', StudentViolation::STATUS_CANCELLED)
+                        ->update(['status' => StudentViolation::STATUS_CANCELLED]);
+                    $skipped++;
+                    continue;
+                }
+
                 $status = strtolower(trim((string) $att->status));
 
                 $violationType = match (true) {
@@ -128,7 +145,8 @@ class AttendanceViolationSyncService
             }
 
             // B. Siswa yang belum punya catatan absensi sama sekali hingga lewat jam 16:00 -> catat alpa & pelanggaran PLG-03
-            if ($alphaType) {
+            //    (siswa PKL dicatat berstatus pkl tanpa pelanggaran)
+            if ($alphaType || $pklStudentIds->isNotEmpty()) {
                 $attendedUserIds = $attendances->pluck('user_id')->filter()->unique()->values();
 
                 $missingStudents = User::query()
@@ -141,19 +159,28 @@ class AttendanceViolationSyncService
                 $occurredAt = Carbon::parse($targetDate)->setTime(16, 0);
 
                 foreach ($missingStudents as $student) {
-                    // Buat/ambil record attendance berstatus 'alpa' agar data absensi & pelanggaran sinkron
+                    $isPkl = $pklStudentIds->contains($student->id);
+
+                    // Siswa PKL dicatat berstatus 'pkl', bukan alpa, dan tanpa pelanggaran.
                     $attendanceRecord = Attendance::firstOrCreate(
                         [
                             'user_id' => $student->id,
                             'date' => $targetDate,
                         ],
                         [
-                            'status' => 'alpa',
-                            'note' => 'Otomatis alpa (tidak ada absensi hingga pukul 16:00)',
+                            'status' => $isPkl ? 'pkl' : 'alpa',
+                            'note' => $isPkl
+                                ? 'PKL (otomatis sesuai periode penugasan)'
+                                : 'Otomatis alpa (tidak ada absensi hingga pukul 16:00)',
                             'verified_by' => $actorId,
                             'verified_at' => now(),
                         ]
                     );
+
+                    if ($isPkl) {
+                        $skipped++;
+                        continue;
+                    }
 
                     // Hanya proses jika status akhir record absensi tersebut memang alpa
                     if (! in_array(strtolower((string) $attendanceRecord->status), ['alpa', 'alpha'], true)) {

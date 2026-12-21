@@ -10,6 +10,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Schedule;
 use App\Models\SchoolCalendar;
+use App\Models\PklAssignment;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\AttendanceRealExport;
 
@@ -54,9 +55,14 @@ class AttendanceMonitor extends Component
                 ->where('status', 'terlambat')
                 ->count(),
             'izin_sakit' => Attendance::where('date', $today)->whereIn('status', ['izin', 'sakit', 'dispen'])->count(),
+            'pkl' => PklAssignment::studentIdsOn($today->toDateString())->count(),
 
-            // LOGIKA ALPA: Jika libur, Alpa = 0. Jika sekolah, (Total - Absen).
-            'tidak_hadir' => $isHoliday ? 0 : max(0, $totalSiswa - Attendance::where('date', $today)->count()),
+            // LOGIKA ALPA: Jika libur, Alpa = 0. Jika sekolah, total dikurangi yang sudah
+            // tercatat dan siswa PKL yang belum punya catatan (PKL bukan alpa).
+            'tidak_hadir' => $isHoliday ? 0 : max(0, $totalSiswa
+                - Attendance::where('date', $today)->count()
+                - PklAssignment::studentIdsOn($today->toDateString())
+                    ->diff(Attendance::where('date', $today)->pluck('user_id'))->count()),
         ];
 
         $classes = ClassModel::orderBy('name')->get();

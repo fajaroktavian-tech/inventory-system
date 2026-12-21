@@ -29,7 +29,7 @@
         </div>
 
         <!-- Kartu Statistik -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <!-- Hadir -->
             <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 shadow-sm flex flex-col justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Total Hadir</span>
@@ -53,6 +53,15 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Izin / Sakit / Dispen</span>
                 <div class="flex items-baseline gap-2 mt-4">
                     <span class="text-4xl font-extrabold text-sky-400">{{ $stats['izin_sakit'] }}</span>
+                    <span class="text-sm font-medium text-zinc-400">Siswa</span>
+                </div>
+            </div>
+
+            <!-- PKL -->
+            <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 border-l-4 border-l-sky-500 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Sedang PKL</span>
+                <div class="flex items-baseline gap-2 mt-4">
+                    <span class="text-4xl font-extrabold text-sky-400">{{ $stats['pkl'] ?? 0 }}</span>
                     <span class="text-sm font-medium text-zinc-400">Siswa</span>
                 </div>
             </div>

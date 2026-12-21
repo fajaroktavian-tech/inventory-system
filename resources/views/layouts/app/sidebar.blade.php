@@ -324,6 +324,12 @@
                         :current="request()->routeIs('attendance.report')" wire:navigate>
                         Rekap Absensi
                     </flux:navbar.item>
+                    @if(in_array(auth()->user()->role, ['admin', 'kesiswaan']))
+                        <flux:navbar.item icon="briefcase" :href="route('attendance.pkl')"
+                            :current="request()->routeIs('attendance.pkl')" wire:navigate>
+                            Status PKL
+                        </flux:navbar.item>
+                    @endif
                 @endif
 
                 {{-- Akses Wali Kelas --}}

@@ -37,6 +37,12 @@
             <div class="text-3xl font-black mt-2 text-orange-600">{{ $stats['sakit_izin'] }}</div>
         </flux:card>
 
+        {{-- PKL --}}
+        <flux:card class="p-4 border-l-4 border-sky-500">
+            <flux:subheading>Sedang PKL</flux:subheading>
+            <div class="text-3xl font-black mt-2 text-sky-600">{{ $stats['pkl'] ?? 0 }}</div>
+        </flux:card>
+
         {{-- Alpa --}}
         <flux:card class="p-4 border-l-4 border-rose-500">
             <flux:subheading>Belum Absen (Alpa)</flux:subheading>
