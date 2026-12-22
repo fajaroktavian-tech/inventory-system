@@ -158,7 +158,7 @@
                     <div class="px-2 py-1.5 text-sm italic">
                         <p>{{ auth()->user()->email }}</p>
                     </div>
-                    <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>Settings</flux:menu.item>
+                    <flux:menu.item :href="route('profile.edit')" icon="user-circle" wire:navigate>Profil Saya</flux:menu.item>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle">Log out

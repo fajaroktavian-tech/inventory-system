@@ -7,12 +7,17 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
 
 new #[Title('Profile settings')] class extends Component {
-    use ProfileValidationRules;
+    use ProfileValidationRules, WithFileUploads;
 
     public string $name = '';
     public string $email = '';
+    public ?string $phone = '';
+    public ?string $address = '';
+    public $newAvatar = null;
 
     /**
      * Mount the component.
@@ -21,6 +26,8 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->phone = Auth::user()->phone;
+        $this->address = Auth::user()->address;
     }
 
     /**
@@ -30,7 +37,19 @@ new #[Title('Profile settings')] class extends Component {
     {
         $user = Auth::user();
 
-        $validated = $this->validate($this->profileRules($user->id));
+        $validated = $this->validate(array_merge($this->profileRules($user->id), [
+            'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'newAvatar' => ['nullable', 'image', 'max:5120'],
+        ]));
+
+        if ($this->newAvatar) {
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $validated['avatar'] = $this->newAvatar->store('avatars', 'public');
+        }
+        unset($validated['newAvatar']);
 
         $user->fill($validated);
 
@@ -39,8 +58,9 @@ new #[Title('Profile settings')] class extends Component {
         }
 
         $user->save();
+        $this->reset('newAvatar');
 
-        Flux::toast(variant: 'success', text: __('Profile updated.'));
+        Flux::toast(variant: 'success', text: 'Data pribadi berhasil diperbarui.');
     }
 
     /**
@@ -80,12 +100,18 @@ new #[Title('Profile settings')] class extends Component {
 
     <flux:heading class="sr-only">{{ __('Profile settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout heading="Data Pribadi" subheading="Ubah nama, email, nomor HP, alamat, dan foto profil Anda sendiri">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+            <div class="flex items-center gap-4">
+                <flux:avatar size="xl" :src="auth()->user()->avatar ? asset('storage/' . auth()->user()->avatar) : null"
+                    :initials="auth()->user()->initials()" />
+                <flux:input type="file" wire:model="newAvatar" label="Foto profil (opsional, maks 5 MB)" accept="image/*" />
+            </div>
+
+            <flux:input wire:model="name" label="Nama" type="text" required autofocus autocomplete="name" />
 
             <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
+                <flux:input wire:model="email" label="Email" type="email" required autocomplete="email" />
 
                 @if ($this->hasUnverifiedEmail)
                     <div>
@@ -101,15 +127,29 @@ new #[Title('Profile settings')] class extends Component {
                 @endif
             </div>
 
+            <flux:input wire:model="phone" label="Nomor HP" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" />
+
+            <flux:textarea wire:model="address" label="Alamat" rows="3" />
+
+            <div class="grid gap-3 rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-700 sm:grid-cols-2">
+                <div><span class="text-zinc-500">Username:</span> {{ auth()->user()->username ?? '-' }}</div>
+                <div><span class="text-zinc-500">Peran:</span> {{ auth()->user()->role }}</div>
+                @if (auth()->user()->nis)<div><span class="text-zinc-500">NIS:</span> {{ auth()->user()->nis }}</div>@endif
+                @if (auth()->user()->nip)<div><span class="text-zinc-500">NIP:</span> {{ auth()->user()->nip }}</div>@endif
+                @if (auth()->user()->class)<div><span class="text-zinc-500">Kelas:</span> {{ auth()->user()->class->name }}</div>@endif
+                @if (auth()->user()->position)<div><span class="text-zinc-500">Jabatan:</span> {{ auth()->user()->position }}</div>@endif
+            </div>
+
             <div class="flex items-center gap-4">
                 <flux:button variant="primary" type="submit" data-test="update-profile-button">
-                    {{ __('Save') }}
+                    Simpan
                 </flux:button>
             </div>
         </form>
 
-        @if ($this->showDeleteUser)
-            <livewire:pages::settings.delete-user-form />
-        @endif
+        <flux:text class="mt-6 text-sm text-zinc-500">
+            Data resmi seperti NIS/NIP, kelas, peran, dan kartu RFID hanya bisa diubah oleh admin.
+            Kata sandi dapat diganti di menu Keamanan.
+        </flux:text>
     </x-pages::settings.layout>
 </section>
