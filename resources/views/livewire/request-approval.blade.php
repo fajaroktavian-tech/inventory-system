@@ -46,7 +46,7 @@
                             <p class="font-bold text-zinc-800">{{ $request->student->name }}</p>
                             <p class="text-xs text-zinc-500">
                                 {{ $request->type == 'class' ? 'Kelas: ' . ($request->class->name ?? '-') : '🏢 Ruang: ' . ($request->room->name ?? '-') }}
-                                • Diajukan: {{ \Carbon\Carbon::parse($request->request_date)->format('d M Y') }}
+                                • Diajukan: {{ \Carbon\Carbon::parse($request->request_date)->translatedFormat('d M Y') }}
                             </p>
                         </div>
                     </div>
@@ -125,7 +125,7 @@
                             <span class="font-medium text-zinc-700">
                                 {{ $request->status == 'approved' ? 'Disetujui' : 'Ditolak' }} oleh
                                 <span class="text-blue-600">{{ $request->approver->name ?? 'Admin' }}</span>
-                                pada {{ \Carbon\Carbon::parse($request->approved_at)->format('d M Y H:i') }}
+                                pada {{ \Carbon\Carbon::parse($request->approved_at)->translatedFormat('d M Y H:i') }}
                             </span>
                         @else
                             <span class="italic text-zinc-400">Status menunggu tindakan</span>

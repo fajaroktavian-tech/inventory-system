@@ -216,11 +216,11 @@
                         <flux:table.rows>
                             @foreach($selectedStudentDetail->attendances as $att)
                                 <flux:table.row>
-                                    <flux:table.cell>{{ $att->created_at->format('d M Y') }}</flux:table.cell>
+                                    <flux:table.cell>{{ $att->created_at->translatedFormat('d M Y') }}</flux:table.cell>
                                     <flux:table.cell>{{ $att->time_in ?? '-' }}</flux:table.cell>
                                     <flux:table.cell>
                                         <flux:badge color="{{ $att->status === 'hadir' ? 'green' : 'red' }}">
-                                            {{ strtoupper($att->status) }}
+                                            {{ \App\Support\StatusLabel::label($att->status) }}
                                         </flux:badge>
                                     </flux:table.cell>
                                 </flux:table.row>

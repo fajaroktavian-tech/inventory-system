@@ -79,10 +79,10 @@
                     <flux:table.rows>
                         @forelse($selectedStudent->attendances as $att)
                             <flux:table.row>
-                                <flux:table.cell>{{ \Carbon\Carbon::parse($att->date)->format('d M Y') }}</flux:table.cell>
+                                <flux:table.cell>{{ \Carbon\Carbon::parse($att->date)->translatedFormat('d M Y') }}</flux:table.cell>
                                 <flux:table.cell>
                                     <flux:badge color="{{ $att->status == 'hadir' ? 'green' : ($att->status == 'alpa' ? 'red' : 'orange') }}">
-                                        {{ strtoupper($att->status) }}
+                                        {{ \App\Support\StatusLabel::label($att->status) }}
                                     </flux:badge>
                                 </flux:table.cell>
                                 <flux:table.cell>{{ $att->time_in ?? '-' }}</flux:table.cell>

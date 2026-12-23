@@ -120,7 +120,7 @@
                                     default => 'zinc'
                                 };
                             @endphp
-                            <flux:badge :color="$statusColor" size="sm" inset="right">{{ strtoupper($asset->status) }}
+                            <flux:badge :color="$statusColor" size="sm" inset="right">{{ \App\Support\StatusLabel::label($asset->status) }}
                             </flux:badge>
                         </flux:table.cell>
                     </flux:table.row>

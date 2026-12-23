@@ -21,7 +21,7 @@
         <flux:table.rows>
             @foreach($holidays as $h)
                 <flux:table.row>
-                    <flux:table.cell>{{ $h->date->format('d M Y') }}</flux:table.cell>
+                    <flux:table.cell>{{ $h->date->translatedFormat('d M Y') }}</flux:table.cell>
                     <flux:table.cell>{{ $h->description }}</flux:table.cell>
                     <flux:table.cell>
                         <flux:button variant="primary" color="red" wire:click="deleteHoliday({{ $h->id }})">Hapus

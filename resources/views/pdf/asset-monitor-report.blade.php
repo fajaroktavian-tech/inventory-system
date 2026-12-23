@@ -41,7 +41,7 @@
                     <td>{{ $asset->pic->name ?? '-' }}</td>
                     <td>{{ $asset->activeLoan->user->name ?? '-' }}</td>
                     <td>{{ ucwords(str_replace('_', ' ', $asset->condition)) }}</td>
-                    <td>{{ strtoupper($asset->status) }}</td>
+                    <td>{{ \App\Support\StatusLabel::label($asset->status) }}</td>
                 </tr>
             @endforeach
         </tbody>

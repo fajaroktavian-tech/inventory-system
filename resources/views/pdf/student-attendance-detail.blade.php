@@ -24,8 +24,8 @@
         <tbody>
             @foreach($student->attendances as $att)
             <tr>
-                <td>{{ \Carbon\Carbon::parse($att->date)->format('d M Y') }}</td>
-                <td>{{ strtoupper($att->status) }}</td>
+                <td>{{ \Carbon\Carbon::parse($att->date)->translatedFormat('d M Y') }}</td>
+                <td>{{ \App\Support\StatusLabel::label($att->status) }}</td>
                 <td>{{ $att->time_in ?? '-' }}</td>
             </tr>
             @endforeach

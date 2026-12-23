@@ -69,7 +69,7 @@
                                 {{ strtoupper(str_replace('_', ' ', $asset->condition)) }}
                             </flux:badge>
                             <flux:badge :color="$statusColor" size="sm" variant="outline">
-                                {{ strtoupper($asset->status) }}
+                                {{ \App\Support\StatusLabel::label($asset->status) }}
                             </flux:badge>
                             @if($asset->itemInfo?->category)
                                 <flux:badge size="sm" color="zinc">{{ $asset->itemInfo->category->name }}</flux:badge>
@@ -108,7 +108,7 @@
                         <div class="p-3 rounded-xl bg-zinc-50">
                             <span class="text-xs text-zinc-500 block">Tanggal BAST</span>
                             <span class="font-bold text-zinc-900">
-                                {{ $asset->bast_date ? \Carbon\Carbon::parse($asset->bast_date)->format('d M Y') : '-' }}
+                                {{ $asset->bast_date ? \Carbon\Carbon::parse($asset->bast_date)->translatedFormat('d M Y') : '-' }}
                             </span>
                         </div>
                     </div>

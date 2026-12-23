@@ -7,7 +7,7 @@
                     <p class="font-bold text-sm uppercase">ID: #{{ $req->id }}</p>
                 </div>
                 <flux:badge size="sm" :color="$req->status == 'approved' ? 'green' : 'yellow'">
-                    {{ strtoupper($req->status) }}
+                    {{ \App\Support\StatusLabel::label($req->status) }}
                 </flux:badge>
             </div>
 

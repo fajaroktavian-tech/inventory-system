@@ -60,7 +60,7 @@
                 @forelse($requests as $request)
                     <flux:table.row :key="$request->id">
                         <flux:table.cell class="whitespace-nowrap">
-                            {{ \Carbon\Carbon::parse($request->request_date)->format('d M Y') }}
+                            {{ \Carbon\Carbon::parse($request->request_date)->translatedFormat('d M Y') }}
                         </flux:table.cell>
 
                         <flux:table.cell>
