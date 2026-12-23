@@ -13,7 +13,7 @@
     </style>
 
     @livewireStyles
-    @fluxStyles
+    @fluxAppearance
 </head>
 <body class="bg-white text-zinc-900 antialiased"> {{-- Putih bersih seperti dashboard login --}}
     <div class="min-h-screen p-8">
