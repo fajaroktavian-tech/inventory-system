@@ -26,3 +26,6 @@ inventory.sql
 /storage/framework/cache/*
 /storage/framework/sessions/*
 /storage/framework/views/*
+
+# Pengaturan Docker khusus mesin lokal/server, jangan ikut repo
+docker-compose.override.yml
