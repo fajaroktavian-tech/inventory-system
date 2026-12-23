@@ -13,7 +13,8 @@
     </div>
 
     <div class="mb-8 text-center">
-        <h2 class="text-2xl font-black text-black-600 uppercase">Kios Peminjaman Aset</h2>
+        <img src="{{ asset('images/LogoSMKN7BE.png') }}" alt="SMKN 7 Baleendah" style="width:4rem;height:4rem;margin:0 auto .5rem;display:block;object-fit:contain">
+        <h2 class="text-3xl font-black text-red-700 uppercase">Kios Peminjaman Aset</h2>
         <p class="text-zinc-500 text-sm ">SMK Negeri 7 Baleendah</p>
     </div>
 
@@ -33,7 +34,7 @@
     @if($step == 1)
         <div
             class="flex flex-col items-center justify-center space-y-6 py-16 bg-white border-2 border-dashed border-red-200 shadow-sm rounded-[2rem] relative overflow-hidden">
-            <div class="p-6 bg-red-50 rounded-full relative z-10">
+            <div class="p-6 bg-red-50 rounded-full relative z-10 animate-pulse">
                 <flux:icon name="identification" class="size-20 text-red-600" />
             </div>
 
@@ -83,10 +84,17 @@
                         @foreach($availableAssets as $asset)
                             <button wire:click="selectAsset({{ $asset->id }})"
                                 class="w-full text-left p-4 hover:bg-red-50 flex justify-between items-center border-b border-zinc-50 last:border-0 transition-colors">
-                                <div>
+                                <div class="flex items-center gap-4">
+                                    @if($asset->itemInfo->image)
+                                        <img src="{{ asset('storage/' . $asset->itemInfo->image) }}" alt="{{ $asset->itemInfo->name }}" style="width:4rem;height:4rem;border-radius:1rem;object-fit:cover;background:#f4f4f5;flex:none">
+                                    @else
+                                        <span style="width:4rem;height:4rem;border-radius:1rem;background:#f4f4f5;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;color:#a1a1aa;text-align:center;flex:none">TIDAK ADA FOTO</span>
+                                    @endif
+                                    <div>
                                     <p class="text-sm font-bold text-zinc-900">{{ $asset->itemInfo->name }}</p>
                                     <p class="text-[10px] text-zinc-400 font-medium italic">SN: {{ $asset->serial_number ?? '-' }}
                                     </p>
+                                    </div>
                                 </div>
                                 <flux:icon name="plus-circle" class="text-red-600 size-6" />
                             </button>
@@ -106,10 +114,18 @@
                 <h3 class="font-black text-lg">Konfirmasi Peminjaman</h3>
             </div>
 
-            <div class="p-4 bg-zinc-50 rounded-2xl border-l-4 border-red-600">
-                <p class="text-[10px] text-zinc-500 font-bold uppercase">Aset yang dipilih:</p>
-                <p class="font-black text-zinc-900">{{ $selectedAsset['name'] }}</p>
-                <p class="text-xs text-zinc-500 italic">SN: {{ $selectedAsset['sn'] ?? '-' }}</p>
+            <div class="p-4 bg-zinc-50 rounded-2xl border-l-4 border-red-600 flex items-center gap-5">
+                @if($selectedAsset['image'] ?? null)
+                    <img src="{{ asset('storage/' . $selectedAsset['image']) }}" alt="{{ $selectedAsset['name'] }}" style="width:9rem;height:9rem;border-radius:1rem;object-fit:cover;background:#fff;flex:none">
+                @else
+                    <span style="width:9rem;height:9rem;border-radius:1rem;background:#f4f4f5;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#a1a1aa;text-align:center;flex:none">TIDAK ADA FOTO</span>
+                @endif
+                <div>
+                    <p class="text-[10px] text-zinc-500 font-bold uppercase">Aset yang dipilih:</p>
+                    <p class="font-black text-zinc-900 text-lg">{{ $selectedAsset['name'] }}</p>
+                    <p class="text-xs text-zinc-500 italic">@if($selectedAsset['brand'] ?? null){{ $selectedAsset['brand'] }} &middot; @endif SN: {{ $selectedAsset['sn'] ?? '-' }}</p>
+                    <p class="text-xs text-zinc-500">Peminjam: <span class="font-bold">{{ $this->userData->name }}</span></p>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 gap-4">

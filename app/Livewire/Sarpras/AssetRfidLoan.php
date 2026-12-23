@@ -55,7 +55,9 @@ class AssetRfidLoan extends Component
         $this->selectedAsset = [
             'id' => $asset->id,
             'name' => $asset->itemInfo->name,
-            'sn' => $asset->serial_number
+            'sn' => $asset->serial_number,
+            'image' => $asset->itemInfo->image ?? null,
+            'brand' => $asset->itemInfo->brand ?? null
         ];
         $this->search_asset = '';
         $this->step = 3;

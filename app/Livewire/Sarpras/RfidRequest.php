@@ -76,7 +76,8 @@ class RfidRequest extends Component
                 'name' => $item->name,
                 'unit' => $item->unit,
                 'stock' => $item->stock,
-                'qty' => 1
+                'qty' => 1,
+                'photo' => $item->photo
             ];
         }
         $this->search_item = '';

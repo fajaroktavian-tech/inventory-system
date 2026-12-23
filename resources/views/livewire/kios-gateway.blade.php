@@ -1,7 +1,8 @@
 <div class="min-h-screen bg-zinc-50 flex flex-col items-center justify-center p-6">
     <div class="max-w-4xl w-full text-center space-y-12">
         <div>
-            <h1 class="text-4xl font-black text-zinc-900 tracking-tight uppercase">Layanan Mandiri Sarpras</h1>
+            <img src="{{ asset('images/LogoSMKN7BE.png') }}" alt="SMKN 7 Baleendah" style="width:5rem;height:5rem;margin:0 auto .75rem;display:block;object-fit:contain">
+            <h1 class="text-4xl font-black text-red-700 tracking-tight uppercase">Layanan Mandiri Sarpras</h1>
             <p class="text-zinc-500 mt-2">SMK Negeri 7 Baleendah - Silakan pilih layanan di bawah ini</p>
         </div>
 
