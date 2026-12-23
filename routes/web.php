@@ -117,7 +117,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');
     Route::get('/dashboard-asset', DashboardAsset::class)->name('dashboard-asset');
     Route::get('/dashboard-absen', DashboardAbsen::class)->name('dashboard.absen');
-    Route::get('/sarpras/requests', AssetRequestIndex::class)->name('sarpras.requests');
+    Route::get('/sarpras/requests', AssetRequestIndex::class)->name('sarpras.requests')->middleware('role:admin,petugas,owner,koordinator_guru,petugas_perpus,hubin,kaprog,bk,kesiswaan,kurikulum');
     Route::get('/absensi/export-alpa', function () {
         $today = Carbon\Carbon::today();
         $attendedIds = \App\Models\Attendance::where('date', $today)->pluck('user_id');

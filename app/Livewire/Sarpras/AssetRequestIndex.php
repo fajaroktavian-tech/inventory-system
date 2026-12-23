@@ -256,7 +256,7 @@ class AssetRequestIndex extends Component
     public function mount()
     {
         $user = Auth::user();
-        $allowedProcurementRoles = ['admin', 'petugas', 'kesiswaan', 'hubin', 'koordinator_guru', 'petugas_perpus', 'kaprog'];
+        $allowedProcurementRoles = ['admin', 'petugas', 'owner', 'koordinator_guru', 'petugas_perpus', 'hubin', 'kaprog', 'bk', 'kesiswaan', 'kurikulum'];
         
         if (!in_array($user->role, $allowedProcurementRoles)) {
             $this->activeTab = 'maintenance';

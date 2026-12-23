@@ -44,7 +44,7 @@
                 </flux:sidebar.item>
 
 
-                @if(in_array(auth()->user()->role, ['admin', 'petugas', 'owner', 'petugas', 'koordinator_guru', 'petugas_perpus', 'hubin', 'kaprog','bk']))
+                @if(in_array(auth()->user()->role, ['admin', 'petugas', 'owner', 'koordinator_guru', 'petugas_perpus', 'hubin', 'kaprog', 'bk', 'kesiswaan', 'kurikulum']))
                     <flux:sidebar.item icon="clipboard-document-list" :href="route('sarpras.requests')"
                         :current="request()->routeIs('sarpras.requests')" wire:navigate>
                         Pengajuan
