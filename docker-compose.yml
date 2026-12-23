@@ -26,9 +26,9 @@ services:
     restart: always
     environment:
       MYSQL_DATABASE: inventory
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD wajib diisi di .env}
       MYSQL_USER: laravel
-      MYSQL_PASSWORD: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD wajib diisi di .env}
     volumes:
       - db_data:/var/lib/mysql
 
@@ -36,7 +36,7 @@ services:
     image: phpmyadmin/phpmyadmin
     container_name: inventory_phpmyadmin
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     environment:
       PMA_HOST: db
     depends_on:
