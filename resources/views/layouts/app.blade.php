@@ -3,6 +3,8 @@
         {{ $slot }}
     </flux:main>
 
+    @include('partials.device-origin')
+
     @persist('toast')
         <flux:toast/>
     @endpersist

@@ -14,6 +14,7 @@
                 {{ $slot }}
             </div>
         </div>
+        @include('partials.device-origin')
         @fluxScripts
     </body>
 </html>

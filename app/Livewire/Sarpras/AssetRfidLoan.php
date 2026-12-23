@@ -8,6 +8,7 @@ use App\Models\AssetLoan;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
+use App\Support\DeviceOrigin;
 
 class AssetRfidLoan extends Component
 {
@@ -73,6 +74,10 @@ class AssetRfidLoan extends Component
                     'due_date' => $this->due_date,
                     'notes' => $this->notes,
                     'status' => 'active',
+                    'loaned_at' => now(),
+                    'created_by' => auth()->id(),
+                    'origin_device' => DeviceOrigin::code(),
+                    'origin_ip' => DeviceOrigin::ip(),
                 ]);
 
                 Asset::find($this->selectedAsset['id'])->update(['status' => 'dipinjam']);

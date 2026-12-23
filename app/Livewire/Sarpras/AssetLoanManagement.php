@@ -9,6 +9,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\DB;
 use Flux\Flux;
+use App\Support\DeviceOrigin;
 
 class AssetLoanManagement extends Component
 {
@@ -92,7 +93,7 @@ class AssetLoanManagement extends Component
 
         return view('livewire.asset-loan-management', [
             'stats' => $stats,
-            'loans' => AssetLoan::with(['asset.itemInfo', 'user.class'])
+            'loans' => AssetLoan::with(['asset.itemInfo', 'user.class', 'creator', 'returner'])
                 ->when(in_array($this->statusFilter, ['active', 'returned']), function ($query) {
                     $query->where('status', $this->statusFilter);
                 })
@@ -154,6 +155,10 @@ class AssetLoanManagement extends Component
                 'due_date' => $this->due_date,
                 'notes' => $this->notes,
                 'status' => 'active',
+                'loaned_at' => now(),
+                'created_by' => auth()->id(),
+                'origin_device' => DeviceOrigin::code(),
+                'origin_ip' => DeviceOrigin::ip(),
             ]);
 
             Asset::find($this->selectedAsset['id'])->update(['status' => 'dipinjam']);
@@ -170,6 +175,10 @@ class AssetLoanManagement extends Component
 
         $loan->update([
             'return_date' => date('Y-m-d'),
+            'returned_at' => now(),
+            'returned_by' => auth()->id(),
+            'return_device' => DeviceOrigin::code(),
+            'return_ip' => DeviceOrigin::ip(),
             'status' => 'returned'
         ]);
 
@@ -186,7 +195,7 @@ class AssetLoanManagement extends Component
     public function exportExcel()
     {
         $fileName = 'rekap-peminjaman-aset-' . date('Y-m-d') . '.csv';
-        $loans = AssetLoan::with(['asset.itemInfo', 'user'])->latest()->get();
+        $loans = AssetLoan::with(['asset.itemInfo', 'user', 'creator', 'returner'])->latest()->get();
 
         $headers = [
             "Content-type" => "text/csv",
@@ -198,7 +207,7 @@ class AssetLoanManagement extends Component
 
         $callback = function () use ($loans) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['No', 'Nama Peminjam', 'Role', 'Nama Aset', 'Serial Number', 'Tanggal Pinjam', 'Tenggat', 'Tanggal Kembali', 'Status', 'Catatan']);
+            fputcsv($file, ['No', 'Nama Peminjam', 'Role', 'Nama Aset', 'Serial Number', 'Tanggal Pinjam', 'Jam Pinjam', 'Operator Pinjam', 'Komputer Asal', 'Tenggat', 'Tanggal Kembali', 'Jam Kembali', 'Operator Kembali', 'Komputer Kembali', 'Status', 'Catatan']);
 
             foreach ($loans as $index => $loan) {
                 fputcsv($file, [
@@ -208,8 +217,14 @@ class AssetLoanManagement extends Component
                     $loan->asset->itemInfo->name ?? '-',
                     $loan->asset->serial_number ?? '-',
                     $loan->loan_date,
+                    $loan->loaned_at?->format('H:i') ?? '-',
+                    $loan->creator->name ?? 'Kios RFID/data lama',
+                    $loan->origin_device ?? $loan->origin_ip ?? '-',
                     $loan->due_date ?? '-',
                     $loan->return_date ?? '-',
+                    $loan->returned_at?->format('H:i') ?? '-',
+                    $loan->returner->name ?? '-',
+                    $loan->return_device ?? $loan->return_ip ?? '-',
                     $loan->status,
                     $loan->notes ?? '-'
                 ]);
