@@ -64,7 +64,7 @@
                             <td class="p-3 text-center text-zinc-500 pt-4">{{ $procurements->firstItem() + $index }}</td>
 
                             <td class="p-3 pt-4 text-xs text-zinc-600 whitespace-nowrap">
-                                {{ $item->created_at->format('d M Y') }}
+                                {{ $item->created_at->translatedFormat('d M Y') }}
                                 <div class="text-zinc-400">{{ $item->created_at->format('H:i') }}</div>
                                 @if($item->status === 'pending')
                                     @php $umurHari = (int) $item->created_at->copy()->startOfDay()->diffInDays(now()->startOfDay()); @endphp

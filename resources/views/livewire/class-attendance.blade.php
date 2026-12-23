@@ -88,7 +88,7 @@
                         @endphp
                         @if($attendance)
                             <flux:badge :color="$attendance->status === 'hadir' ? 'green' : ($attendance->status === 'alpa' ? 'red' : 'orange')">
-                                {{ strtoupper($attendance->status) }}
+                                {{ \App\Support\StatusLabel::label($attendance->status) }}
                             </flux:badge>
                         @elseif($isHoliday)
                             <span class="text-xs text-zinc-400 italic">Libur</span>

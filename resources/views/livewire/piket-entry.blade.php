@@ -67,7 +67,7 @@
                             <flux:table.cell>{{ $att->student->name }}</flux:table.cell>
                             <flux:table.cell>
                                 <flux:badge color="{{ $att->status === 'hadir' ? 'green' : 'red' }}">
-                                    {{ strtoupper($att->status) }}
+                                    {{ \App\Support\StatusLabel::label($att->status) }}
                                 </flux:badge>
                             </flux:table.cell>
                             <flux:table.cell>{{ $att->updated_at->format('H:i:s') }}</flux:table.cell>

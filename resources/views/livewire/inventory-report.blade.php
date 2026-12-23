@@ -196,7 +196,7 @@
                                     <flux:table.cell class="text-zinc-600 text-sm whitespace-nowrap">
                                         <div class="flex items-center gap-2">
                                             <flux:icon name="calendar" variant="mini" class="text-zinc-400" />
-                                            {{ \Carbon\Carbon::parse($log->request->request_date)->format('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($log->request->request_date)->translatedFormat('d M Y') }}
                                         </div>
                                     </flux:table.cell>
 

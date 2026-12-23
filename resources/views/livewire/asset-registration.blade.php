@@ -90,7 +90,7 @@
                         <p class="font-medium">{{ $asset->itemInfo->name }}</p>
                         <p class="text-xs text-zinc-500 italic">SN: {{ $asset->serial_number ?? 'N/A' }}</p>
                         <p class="text-[10px] text-blue-600">BAST:
-                            {{ $asset->bast_date ? \Carbon\Carbon::parse($asset->bast_date)->format('d M Y') : 'N/A' }}
+                            {{ $asset->bast_date ? \Carbon\Carbon::parse($asset->bast_date)->translatedFormat('d M Y') : 'N/A' }}
                         </p>
                     </flux:table.cell>
                     <flux:table.cell>
@@ -110,7 +110,7 @@
                             ][$asset->status] ?? 'zinc';
                         @endphp
                         <flux:badge size="sm" variant="outline" color="{{ $statusColor }}">
-                            {{ strtoupper($asset->status) }}
+                            {{ \App\Support\StatusLabel::label($asset->status) }}
                         </flux:badge>
                     </flux:table.cell>
                     <flux:table.cell>
@@ -318,7 +318,7 @@
                     <div class="flex justify-between">
                         <span class="text-zinc-500">Status Unit</span>
                         <flux:badge size="sm" color="{{ $statusColor }}" variant="solid">
-                            {{ strtoupper($asset->status) }}
+                            {{ \App\Support\StatusLabel::label($asset->status) }}
                         </flux:badge>
                     </div>
                 </div>
@@ -341,7 +341,7 @@
                     </div>
                     <div>
                         <span class="text-zinc-500 block text-xs">Tanggal Input</span>
-                        <span class="font-medium">{{ $selectedAsset->created_at->format('d M Y, H:i') }}</span>
+                        <span class="font-medium">{{ $selectedAsset->created_at->translatedFormat('d M Y, H:i') }}</span>
                     </div>
                 </div>
 

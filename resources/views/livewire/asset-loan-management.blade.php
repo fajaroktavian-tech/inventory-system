@@ -77,7 +77,7 @@
                             <p class="text-[10px] text-zinc-500 italic">SN: {{ optional($loan->asset)->serial_number ?? '-' }}</p>
                         </flux:table.cell>
                         <flux:table.cell>
-                            <p class="text-sm">{{ \Carbon\Carbon::parse($loan->loan_date)->format('d M Y') }}{{ $loan->loaned_at ? ' ' . $loan->loaned_at->format('H:i') : '' }}</p>
+                            <p class="text-sm">{{ \Carbon\Carbon::parse($loan->loan_date)->translatedFormat('d M Y') }}{{ $loan->loaned_at ? ' ' . $loan->loaned_at->format('H:i') : '' }}</p>
                             <p class="text-[10px] text-zinc-500">
                                 Dicatat: {{ $loan->creator->name ?? 'Kios RFID/data lama' }}
                                 @if($loan->origin_device || $loan->origin_ip)
@@ -86,14 +86,14 @@
                             </p>
                             @if($loan->returned_at)
                                 <p class="text-[10px] text-zinc-500">
-                                    Kembali: {{ $loan->returned_at->format('d M Y H:i') }}
+                                    Kembali: {{ $loan->returned_at->translatedFormat('d M Y H:i') }}
                                     @if($loan->returner) • {{ $loan->returner->name }} @endif
                                     @if($loan->return_device || $loan->return_ip) • {{ $loan->return_device ?? $loan->return_ip }} @endif
                                 </p>
                             @endif
                             @if($loan->due_date && $loan->status === 'active')
                                 <p class="text-[10px] text-red-500 font-medium">Tempo:
-                                    {{ \Carbon\Carbon::parse($loan->due_date)->format('d M Y') }}
+                                    {{ \Carbon\Carbon::parse($loan->due_date)->translatedFormat('d M Y') }}
                                 </p>
                             @endif
                         </flux:table.cell>
@@ -115,7 +115,7 @@
                                     </flux:button>
                                 @else
                                     <span class="text-[10px] text-zinc-400 italic">Selesai:
-                                        {{ $loan->return_date ? \Carbon\Carbon::parse($loan->return_date)->format('d M Y') : '-' }}
+                                        {{ $loan->return_date ? \Carbon\Carbon::parse($loan->return_date)->translatedFormat('d M Y') : '-' }}
                                     </span>
                                 @endif
                             </div>

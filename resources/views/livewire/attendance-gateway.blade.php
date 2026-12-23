@@ -65,7 +65,7 @@
                     <div class="mt-8 w-full">
                         <div
                             class="py-4 rounded-2xl text-center font-black uppercase tracking-[0.3em] text-lg border-2 {{ $lastTap->status == 'terlambat' ? 'bg-rose-500/20 border-rose-500 text-rose-500' : 'bg-emerald-500/20 border-emerald-500 text-emerald-500' }}">
-                            {{ strtoupper($lastTap->status) }}
+                            {{ \App\Support\StatusLabel::label($lastTap->status) }}
                         </div>
                     </div>
                 @else

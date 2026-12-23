@@ -31,7 +31,7 @@
                 <div class="mt-4 text-sm space-y-1">
                     <div>Terakhir aktif:
                         <span class="font-semibold">
-                            {{ $device->last_seen_at ? $device->last_seen_at->diffForHumans() . ' (' . $device->last_seen_at->format('d M Y H:i:s') . ')' : 'belum pernah' }}
+                            {{ $device->last_seen_at ? $device->last_seen_at->diffForHumans() . ' (' . $device->last_seen_at->translatedFormat('d M Y H:i:s') . ')' : 'belum pernah' }}
                         </span>
                     </div>
                     @if($device->hostname)

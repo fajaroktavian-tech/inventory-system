@@ -83,7 +83,7 @@
                         <div class="flex items-center justify-between">
                             <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{ $item['title'] }}</span>
                             <span
-                                class="text-xs text-zinc-500 font-mono">{{ $item['date'] ? $item['date']->format('d M Y, H:i') : '-' }}</span>
+                                class="text-xs text-zinc-500 font-mono">{{ $item['date'] ? $item['date']->translatedFormat('d M Y, H:i') : '-' }}</span>
                         </div>
 
                         <p class="text-sm text-zinc-600 dark:text-zinc-400">{!! $item['description'] !!}</p>

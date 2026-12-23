@@ -109,7 +109,7 @@
                         </flux:table.cell>
 
                         <flux:table.cell class="text-sm text-zinc-600 dark:text-zinc-400"
-                            title="{{ $ticket->created_at->format('d M Y H:i') }}">
+                            title="{{ $ticket->created_at->translatedFormat('d M Y H:i') }}">
                             {{ $ticket->created_at->format('d/m/Y') }}
                         </flux:table.cell>
 
@@ -172,7 +172,7 @@
                     <flux:heading size="lg">{{ __('Detail Laporan Kerusakan') }}</flux:heading>
                     <flux:subheading class="font-mono text-sm">
                         #{{ strtoupper(substr($selectedTicket->id, -6)) }} - Dibuat pada
-                        {{ $selectedTicket->created_at->format('d M Y H:i') }}
+                        {{ $selectedTicket->created_at->translatedFormat('d M Y H:i') }}
                     </flux:subheading>
                 </div>
                 <flux:badge color="{{ $this->getStatusColor($selectedTicket->status) }}" size="lg">
