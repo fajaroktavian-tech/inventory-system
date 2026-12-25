@@ -16,6 +16,10 @@ return [
 
     'default' => env('MAIL_MAILER', 'log'),
 
+    // Notifikasi email saat poin pelanggaran siswa melewati ambang level.
+    // Matikan dengan VIOLATION_MAIL_NOTIFICATIONS=false di .env.
+    'violation_notifications' => env('VIOLATION_MAIL_NOTIFICATIONS', true),
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations

@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Gate;
+use App\Models\StudentViolation;
 use App\Models\User;
+use App\Observers\StudentViolationObserver;
 use Livewire\Livewire;
 use App\Livewire\Sarpras\StockViewer;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(config('app.locale', 'id'));
+
+        StudentViolation::observe(StudentViolationObserver::class);
 
         Gate::define('manage-inventory', function (User $user) {
             return in_array($user->role, ['admin', 'petugas', 'owner']);
