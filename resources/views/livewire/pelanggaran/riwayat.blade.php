@@ -14,6 +14,10 @@
                     Export PDF
                 </flux:button>
 
+                <flux:button type="button" wire:click="exportSuratPanggilan" variant="outline" icon="envelope">
+                    Surat Panggilan Ortu
+                </flux:button>
+
                 <flux:button :href="route('pelanggaran.catat', ['student_id' => $student->id])" variant="primary" icon="plus" wire:navigate>
                     Catat Pelanggaran
                 </flux:button>

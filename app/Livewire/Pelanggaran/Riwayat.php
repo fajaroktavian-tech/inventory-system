@@ -356,6 +356,53 @@ class Riwayat extends Component
             "riwayat-pelanggaran-{$slugName}-{$dateSuffix}.pdf"
         );
     }
+
+    public function exportSuratPanggilan()
+    {
+        $user = Auth::user();
+        if (!$this->studentId) {
+            return null;
+        }
+
+        $student = User::with('class')
+            ->where('role', 'siswa')
+            ->findOrFail($this->studentId);
+
+        if ($user->isWalikelas() && $user->class_id && (int) $student->class_id !== (int) $user->class_id) {
+            abort(403, 'Wali kelas hanya dapat melihat riwayat siswa di kelas binaannya.');
+        }
+
+        $violations = StudentViolation::with('violationType')
+            ->where('student_id', $student->id)
+            ->where('status', StudentViolation::STATUS_VERIFIED)
+            ->oldest('occurred_at')
+            ->get();
+
+        $logoPath = public_path('images/LogoSMKN7BE.png');
+        $logoBase64 = null;
+        if (is_file($logoPath)) {
+            $mimeType = mime_content_type($logoPath) ?: 'image/png';
+            $logoBase64 = 'data:' . $mimeType . ';base64,' . base64_encode((string) file_get_contents($logoPath));
+        }
+
+        $pdf = Pdf::loadView('pdf.surat-panggilan-orang-tua-pdf', [
+            'student' => $student,
+            'violations' => $violations,
+            'totalPoints' => $student->totalViolationPoints(),
+            'threshold' => $student->violationThreshold(),
+            'signerName' => $user->name,
+            'printedAt' => now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB',
+            'logoBase64' => $logoBase64,
+        ]);
+        $slugName = Str::slug($student->name ?: 'siswa');
+        $dateSuffix = now('Asia/Jakarta')->format('Y-m-d');
+
+        return response()->streamDownload(
+            fn() => print ($pdf->output()),
+            "surat-panggilan-{$slugName}-{$dateSuffix}.pdf"
+        );
+    }
+
     private function buildCroppedPhotoBase64(string $filePath, int $targetW, int $targetH): ?string
     {
         $mimeType = mime_content_type($filePath) ?: 'image/jpeg';
